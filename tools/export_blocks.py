@@ -5,11 +5,11 @@ transactions called from implicit ones, external effects and locks), and the SQL
 each operation.
 
 Usage:
-  export_blocks.py [apps ...]                          drafts for reviewers: out/ -> output/drafts/<app>/<kind>/<key>.md
-  export_blocks.py --reviewed [apps ...]               final files: output/out_reviewed/ -> output/tx-blocks/<app>/<kind>/<n>_<root>.md
+  export_blocks.py [apps ...]                          drafts for reviewers: out/ -> output/<app>/drafts/<kind>/<key>.md
+  export_blocks.py --reviewed [apps ...]               final files: output/<app>/out_reviewed.json -> output/<app>/tx-blocks/<kind>/<n>_<root>.md
   export_blocks.py --only KEY[,KEY...] --stdout APP     print selected transactions (used by show_tx.py)
 
-Re-walks each root with the same analysis as txscan.py, so the operations match output/out/<app>.json exactly.
+Re-walks each root with the same analysis as txscan.py, so the operations match output/<app>/out.json exactly.
 """
 import argparse, collections, json, os, re, shutil, sys, textwrap, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -506,7 +506,7 @@ def export_app(app, reviewed, dest, names, only=None, to_stdout=False):
     else:
         sel = txs
     files = {t['id']: ex.rel_name(t, names) for t in txs}
-    adir = os.path.join(dest, app)
+    adir = dest or (kitlib.blocks_dir(app) if reviewed else kitlib.drafts_dir(app))
     if not only and not to_stdout and os.path.isfile(os.path.join(adir, 'index.md')):
         shutil.rmtree(adir)          # a full export replaces its earlier export, so no stale files remain
     index_rows, mismatches = [], 0
@@ -560,21 +560,23 @@ def export_app(app, reviewed, dest, names, only=None, to_stdout=False):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('apps', nargs='*', help='app slugs (default: every app in corpus/repos.tsv)')
-    ap.add_argument('--reviewed', action='store_true', help='read output/out_reviewed/ and write the final output/tx-blocks/')
-    ap.add_argument('--dest', help='output directory (default output/drafts/ or, with --reviewed, output/tx-blocks/)')
+    ap.add_argument('--reviewed', action='store_true', help='read output/<app>/out_reviewed.json and write the final output/<app>/tx-blocks/')
+    ap.add_argument('--dest', help='output directory for the one app (default output/<app>/drafts/ or, with --reviewed, output/<app>/tx-blocks/)')
     ap.add_argument('--names', choices=('key', 'num'), help='file names by stable key (drafts) or by number (final)')
     ap.add_argument('--only', help='comma-separated keys, ids or numbers to render (needs exactly one app)')
     ap.add_argument('--stdout', action='store_true', help='print instead of writing files')
     a = ap.parse_args()
-    dest = a.dest or (kitlib.BLOCKS if a.reviewed else kitlib.DRAFTS)
+    dest = a.dest
     names = a.names or ('num' if a.reviewed else 'key')
     apps = kitlib.app_list(a.apps)
     only = set(x.strip() for x in a.only.split(',')) if a.only else None
     if only and len(apps) != 1:
         raise SystemExit('--only needs exactly one app')
+    if dest and len(apps) != 1:
+        raise SystemExit('--dest is one app\'s directory, so it needs exactly one app')
     tot = mm = 0
     for app in apps:
-        if not os.path.exists(os.path.join(kitlib.OUT_REV if a.reviewed else kitlib.OUT, app + '.json')):
+        if not os.path.exists(kitlib.out_rev_json(app) if a.reviewed else kitlib.out_json(app)):
             print(f"{app}: no {'reviewed ' if a.reviewed else ''}extractor output, skipped", file=sys.stderr)
             continue
         n, m = export_app(app, a.reviewed, dest, names, only, a.stdout)

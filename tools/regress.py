@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare the previous extractor run (output/out_prev/) with the current one (out/): what an extractor change did.
+"""Compare the previous extractor run (output/<app>/out_prev.json) with the current one (out/): what an extractor change did.
 
 Usage: regress.py [apps ...] [--show N]
   Per app: transactions by kind, operations, unknown-table share, and how many transactions appeared,
@@ -9,8 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kitlib
 
 
-def load(d, app):
-    p = os.path.join(d, app + '.json')
+def load(p):
     return kitlib.jload(p) if os.path.exists(p) else None
 
 
@@ -30,7 +29,7 @@ def main():
     a = ap.parse_args()
     any_change = False
     for app in kitlib.app_list(a.apps):
-        old, new = load(kitlib.OUT_PREV, app), load(kitlib.OUT, app)
+        old, new = load(kitlib.out_prev_json(app)), load(kitlib.out_json(app))
         if old is None or new is None:
             print(f"{app}: {'no previous run' if old is None else 'no current run'}")
             continue

@@ -47,14 +47,14 @@ def main():
     rnd = random.Random(a.seed)
     created, n_items, n_tokens, skipped = [], 0, 0, []
     for app in apps:
-        if not os.path.exists(os.path.join(kitlib.OUT, app + '.json')):
+        if not os.path.exists(kitlib.out_json(app)):
             skipped.append(app)
             continue
         items = reviewlib.app_items(app)
-        drafted = kitlib.jload(os.path.join(kitlib.DRAFTS, app, 'chash.json'), default={})
+        drafted = kitlib.jload(os.path.join(kitlib.drafts_dir(app), 'chash.json'), default={})
         old = [it for it in items if drafted.get(it['key']) != it['chash']]
         if old:
-            raise SystemExit(f"{app}: {len(old)} drafts are missing or older than output/out/{app}.json: "
+            raise SystemExit(f"{app}: {len(old)} drafts are missing or older than output/<app>/out.json: "
                              f"run python3 tools/export_blocks.py {app}")
         todo = []
         for it in items:

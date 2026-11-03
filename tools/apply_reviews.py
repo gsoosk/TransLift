@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Apply review verdicts: output/out/<app>.json + reviews/<app>/ -> output/out_reviewed/<app>.json.
+"""Apply review verdicts: output/<app>/out.json + reviews/<app>/ -> output/<app>/out_reviewed.json.
 
 Usage: apply_reviews.py [apps ...] [--strict]
 
@@ -228,7 +228,7 @@ def apply_app(slug, problems):
     d['excluded'] = excluded
     d['review_summary'] = {k: summ[k] for k in SUMMARY_KEYS}
     d['review_applied_at'] = kitlib.now()
-    kitlib.jdump(d, os.path.join(kitlib.OUT_REV, slug + '.json'))
+    kitlib.jdump(d, kitlib.out_rev_json(slug))
     return d['review_summary']
 
 
@@ -239,7 +239,7 @@ def main():
     a = ap.parse_args()
     problems, tot = [], collections.Counter()
     for slug in kitlib.app_list(a.apps):
-        if not os.path.exists(os.path.join(kitlib.OUT, slug + '.json')):
+        if not os.path.exists(kitlib.out_json(slug)):
             print(f"{slug}: no extractor output, skipped")
             continue
         s = apply_app(slug, problems)

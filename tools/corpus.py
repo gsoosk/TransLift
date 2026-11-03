@@ -24,7 +24,7 @@ def cmd_list(_):
         s = r['slug']
         sha, _ = kitlib.read_pin(s)
         cl = 'yes' if os.path.isdir(os.path.join(kitlib.CLONES, s)) else '-'
-        out = 'yes' if os.path.exists(os.path.join(kitlib.OUT, s + '.json')) else '-'
+        out = 'yes' if os.path.exists(kitlib.out_json(s)) else '-'
         cal = 'yes' if os.path.exists(os.path.join(kitlib.REVIEWS, s, 'calibration.md')) else '-'
         drop = '  [dropped]' if r['status'] == 'dropped' else ''
         print(f"{i:3d} {s:45s} {r['stars'] or '?':>7} {r['source']:6s} {(sha or '-')[:12]:12s} {cl:5s} {out:5s} {cal:5s}  {r['name']}{drop}")

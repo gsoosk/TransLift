@@ -11,7 +11,7 @@ import kitlib
 seed, n = int(sys.argv[1]), int(sys.argv[2])
 kind = sys.argv[3] if len(sys.argv) > 3 else None
 rnd = random.Random(seed)
-apps = [os.path.join(kitlib.OUT, a + '.json') for a in kitlib.app_list() if os.path.exists(os.path.join(kitlib.OUT, a + '.json'))]
+apps = [kitlib.out_json(a) for a in kitlib.app_list() if os.path.exists(kitlib.out_json(a))]
 rnd.shuffle(apps)
 picked = 0
 for f in apps:

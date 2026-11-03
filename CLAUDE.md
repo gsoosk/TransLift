@@ -15,10 +15,10 @@ This project builds a corpus of the database transactions in well-known open-sou
 | `corpus/candidates.tsv`, `corpus/probe/` | GitHub candidates and probe results |
 | `rules/<app>.json` | per-app extractor settings |
 | `clones/<app>/` | source checkouts (read-only) |
-| `output/out/<app>.json`, `output/out/FROZEN.json` | extractor output and the review freeze |
-| `output/drafts/<app>/<kind>/<key>.md` | one draft per transaction, read by reviewers |
+| `output/<app>/out.json`, `output/_corpus/FROZEN.json` | extractor output and the review freeze |
+| `output/<app>/drafts/<kind>/<key>.md` | one draft per transaction, read by reviewers |
 | `reviews/` | `batches/`, `<app>/tx/<key>.json` verdicts, `<app>/added/`, `<app>/calibration.md`, `notes/`, `claims/` |
-| `output/out_reviewed/`, `output/tx-blocks/`, `output/deliver/`, `output/build/` | results after review |
+| `output/<app>/out_reviewed.json`, `output/<app>/tx-blocks/`, `output/_corpus/deliver/`, `output/_corpus/build/` | results after review |
 
 ## Rules for every agent
 

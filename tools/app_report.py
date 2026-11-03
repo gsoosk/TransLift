@@ -42,7 +42,7 @@ def main():
     st, txs = d['stats'], d['transactions']
     rules = kitlib.load_rules(app)
     sha, date = kitlib.read_pin(app)
-    out_f = os.path.join(kitlib.OUT, app + '.json')
+    out_f = kitlib.out_json(app)
     import datetime
     run_at = datetime.datetime.fromtimestamp(os.path.getmtime(out_f)).strftime('%Y-%m-%d %H:%M')
     print(f"== {app} ({meta['repo']}) @ {(sha or '?')[:12]} ({date or '?'})")
@@ -91,7 +91,7 @@ def main():
           f"{sum(t['unresolved_calls'] for t in txs):,} unresolved interface calls (summed over transactions)")
     if st.get('entity_table_consts_unresolved'):
         print(f"entity table names not resolved: {', '.join(st['entity_table_consts_unresolved'][:10])}")
-    err = os.path.join(kitlib.OUT, app + '.err')
+    err = kitlib.out_err(app)
     if os.path.exists(err) and os.path.getsize(err):
         tail = open(err, encoding='utf8', errors='replace').read().strip().splitlines()[-5:]
         print('txscan log (last lines):')

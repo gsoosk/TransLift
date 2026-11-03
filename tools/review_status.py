@@ -18,7 +18,7 @@ import reviewlib
 def current_hashes(apps):
     cur = {}
     for app in apps:
-        if os.path.exists(os.path.join(kitlib.OUT, app + '.json')):
+        if os.path.exists(kitlib.out_json(app)):
             for it in reviewlib.app_items(app):
                 cur[(app, it['key'])] = it['chash']
     return cur
@@ -159,7 +159,7 @@ def main():
     if a.estimate:
         need, tok, per_kind = 0, 0, collections.Counter()
         for app in apps:
-            if not os.path.exists(os.path.join(kitlib.OUT, app + '.json')):
+            if not os.path.exists(kitlib.out_json(app)):
                 continue
             for it in reviewlib.app_items(app):
                 st, _, _ = reviewlib.verdict_state(it)
@@ -175,12 +175,12 @@ def main():
         return
 
     # pipeline table
-    frozen = kitlib.jload(os.path.join(kitlib.OUT, 'FROZEN.json'), default={})
+    frozen = kitlib.jload(kitlib.FROZEN_JSON, default={})
     print(f"{'app':45s} {'clone':5s} {'out':5s} {'calib':12s} {'txs':>6s} {'drafts':>6s} {'verdicts':>8s} {'applied':7s}")
     totals = collections.Counter()
     for app in apps:
         cl = 'yes' if os.path.isdir(os.path.join(kitlib.CLONES, app)) else '-'
-        has_out = os.path.exists(os.path.join(kitlib.OUT, app + '.json'))
+        has_out = os.path.exists(kitlib.out_json(app))
         cal = '-'
         cf = os.path.join(kitlib.REVIEWS, app, 'calibration.md')
         if os.path.exists(cf):
@@ -192,7 +192,7 @@ def main():
             n_tx = len(items)
             n_draft = sum(1 for it in items if os.path.exists(os.path.join(kitlib.ROOT, it['draft'])))
             n_ok = sum(1 for it in items if reviewlib.verdict_state(it)[0] == 'ok')
-        applied = 'yes' if os.path.exists(os.path.join(kitlib.OUT_REV, app + '.json')) else '-'
+        applied = 'yes' if os.path.exists(kitlib.out_rev_json(app)) else '-'
         totals.update({'tx': n_tx, 'draft': n_draft, 'ok': n_ok})
         print(f"{app:45s} {cl:5s} {'yes' if has_out else '-':5s} {cal[:12]:12s} {n_tx:6d} {n_draft:6d} {n_ok:8d} {applied:7s}")
     print(f"{'TOTAL':45s} {'':5s} {'':5s} {'':12s} {totals['tx']:6d} {totals['draft']:6d} {totals['ok']:8d}")

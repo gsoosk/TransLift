@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Recall check: every method annotated @Transactional (with a body, in non-test sources) should be an
-explicit declarative root in output/out/<app>.json.
+explicit declarative root in output/<app>/out.json.
 
-Usage: check_recall.py [apps ...] [--json output/deliver/recall.json] [--misses N]"""
+Usage: check_recall.py [apps ...] [--json output/_corpus/deliver/recall.json] [--misses N]"""
 import argparse, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kitlib
@@ -58,11 +58,11 @@ def main():
     ap.add_argument('apps', nargs='*')
     ap.add_argument('--json', help='also write the result to this file')
     ap.add_argument('--misses', type=int, default=20, help='misses to print (default 20)')
-    ap.add_argument('--reviewed', action='store_true', help='check output/out_reviewed/ instead of output/out/')
+    ap.add_argument('--reviewed', action='store_true', help='check output/<app>/out_reviewed.json instead of output/<app>/')
     a = ap.parse_args()
     res = {'apps': {}, 'found': 0, 'annotated': 0, 'misses': []}
     for app in kitlib.app_list(a.apps):
-        if not os.path.exists(os.path.join(kitlib.OUT_REV if a.reviewed else kitlib.OUT, app + '.json')):
+        if not os.path.exists(kitlib.out_rev_json(app) if a.reviewed else kitlib.out_json(app)):
             print(f"{app:45s} no output, skipped")
             continue
         found, total, misses = check_app(app, a.reviewed)

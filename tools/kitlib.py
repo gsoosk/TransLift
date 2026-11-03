@@ -18,19 +18,54 @@ def P(*parts):
 
 CLONES = P('clones')            # git checkouts, one per app (not shipped)
 OUTPUT = P('output')            # everything the tools generate; gitignored, rebuilt by /tx-corpus
-OUT = P('output', 'out')        # txscan output: output/out/<slug>.json
-OUT_PREV = P('output', 'out_prev')       # previous txscan output, for regression checks
-OUT_REV = P('output', 'out_reviewed')    # txscan output with review verdicts applied
-DRAFTS = P('output', 'drafts')  # one Markdown draft per transaction, read by reviewers
-BLOCKS = P('output', 'tx-blocks')        # final Markdown per transaction (from out_reviewed)
-REVIEWS = P('reviews')          # batches, verdicts, calibration reports, notes
+CORPUS_OUT = P('output', '_corpus')      # generated results spanning apps, so belonging to no one app
+DELIVER = P('output', '_corpus', 'deliver')          # CSVs and statistics over every app
+BUILD = P('output', '_corpus', 'build')              # the corpus workbook
+FROZEN_JSON = P('output', '_corpus', 'FROZEN.json')  # the review freeze, one file for all apps
+REVIEWS = P('reviews')          # batches, verdicts, calibration reports, notes (tracked; not output)
 BATCHES = P('reviews', 'batches')
-DELIVER = P('output', 'deliver')         # CSVs and statistics
-BUILD = P('output', 'build')    # workbook
 RULES_DIR = P('rules')          # per-app txscan settings: rules/<slug>.json
 CORPUS = P('corpus')            # app list, pins, selection log, candidates, probes
 PINS = P('corpus', 'pins')
 REPOS_TSV = P('corpus', 'repos.tsv')
+
+
+# Everything one app generates lives in output/<slug>/: out.json, out.err, out_prev.json,
+# out_reviewed.json, drafts/ and tx-blocks/. Results that span apps are under output/_corpus/.
+def app_out(slug, *parts):
+    """A generated file or directory of one app, under output/<slug>/."""
+    return P('output', slug, *parts)
+
+
+def out_json(slug):
+    """txscan output of one app."""
+    return app_out(slug, 'out.json')
+
+
+def out_err(slug):
+    """txscan log of one app."""
+    return app_out(slug, 'out.err')
+
+
+def out_prev_json(slug):
+    """The previous txscan output of one app, for regression checks."""
+    return app_out(slug, 'out_prev.json')
+
+
+def out_rev_json(slug):
+    """txscan output of one app with review verdicts applied."""
+    return app_out(slug, 'out_reviewed.json')
+
+
+def drafts_dir(slug):
+    """One Markdown draft per transaction, read by reviewers."""
+    return app_out(slug, 'drafts')
+
+
+def blocks_dir(slug):
+    """Final Markdown per transaction, from out_reviewed.json."""
+    return app_out(slug, 'tx-blocks')
+
 
 REPO_COLS = ['slug', 'repo', 'name', 'domain', 'persistence', 'stars', 'source', 'added', 'status', 'notes']
 SAFE = re.compile(r'^[A-Za-z0-9._-]+$')
@@ -157,7 +192,7 @@ def write_pin(slug, sha, date):
 
 
 def load_out(slug, reviewed=False):
-    return jload(os.path.join(OUT_REV if reviewed else OUT, slug + '.json'))
+    return jload(out_rev_json(slug) if reviewed else out_json(slug))
 
 
 # --------------------------------------------------------------------------- transactions
@@ -191,7 +226,7 @@ def tx_num(t):
 
 def draft_rel(slug, t):
     """Draft file of a transaction, relative to the kit root. Named by key so it survives renumbering."""
-    return os.path.join('output', 'drafts', slug, t['kind'], f"{t['key']}.md")
+    return os.path.join('output', slug, 'drafts', t['kind'], f"{t['key']}.md")
 
 
 def tokens_of(path):
