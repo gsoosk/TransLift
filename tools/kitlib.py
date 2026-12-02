@@ -22,7 +22,7 @@ CORPUS_OUT = P('output', '_corpus')      # generated results spanning apps, so b
 DELIVER = P('output', '_corpus', 'deliver')          # CSVs and statistics over every app
 BUILD = P('output', '_corpus', 'build')              # the corpus workbook
 FROZEN_JSON = P('output', '_corpus', 'FROZEN.json')  # the review freeze, one file for all apps
-REVIEWS = P('reviews')          # batches, verdicts, calibration reports, notes (tracked; not output)
+REVIEWS = P('reviews')          # batches, verdicts, calibration reports, notes, commutativity judgments (agent-written; gitignored)
 BATCHES = P('reviews', 'batches')
 RULES_DIR = P('rules')          # per-app txscan settings: rules/<slug>.json
 CORPUS = P('corpus')            # app list, pins, selection log, candidates, probes
@@ -65,6 +65,16 @@ def drafts_dir(slug):
 def blocks_dir(slug):
     """Final Markdown per transaction, from out_reviewed.json."""
     return app_out(slug, 'tx-blocks')
+
+
+def commute_out_dir(slug):
+    """Candidate operation pairs for the commutativity phase (commute_pairs.py)."""
+    return app_out(slug, 'commute')
+
+
+def commute_reviews_dir(slug):
+    """Commutativity judgments written by the analyst and reviewer agents."""
+    return os.path.join(REVIEWS, slug, 'commute')
 
 
 REPO_COLS = ['slug', 'repo', 'name', 'domain', 'persistence', 'stars', 'source', 'added', 'status', 'notes']

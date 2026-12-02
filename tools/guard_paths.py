@@ -13,17 +13,29 @@ WRITE_ALLOW = {
     'java-tx-calibrator': (r'rules/[^/]+\.json', r'reviews/[^/]+/[^/]+\.md'),
     'java-repo-scout': (r'corpus/.+',),
     'txscan-maintainer': (r'tools/txscan\.py', r'reviews/maintainer-log\.md'),
+    'java-tx-commute-analyst': (r'reviews/[^/]+/commute/[^/]+\.json',),
+    'java-tx-commute-reviewer': (r'reviews/[^/]+/commute/[^/]+\.json',),
 }
 WHERE = {
     'java-tx-reviewer': 'reviews/<app>/tx/, reviews/<app>/added/ and reviews/notes/',
     'java-tx-calibrator': 'rules/<app>.json and reviews/<app>/*.md',
     'java-repo-scout': 'corpus/',
     'txscan-maintainer': 'tools/txscan.py and reviews/maintainer-log.md',
+    'java-tx-commute-analyst': 'reviews/<app>/commute/*.json',
+    'java-tx-commute-reviewer': 'reviews/<app>/commute/*.json',
 }
-# reviewers only read code and record verdicts (with the Write tool)
+# reviewers and the commutativity agents only read code and record judgments (with the Write tool)
+READ_ONLY = (r'(rg|grep|ls|wc|head|tail|cat|nl)( |$)', r'cd [^.]',
+             r'find (?!.*-(exec|execdir|delete|ok|okdir|fprint|fprintf|fls))')
 BASH_ALLOW = {
-    'java-tx-reviewer': (r'python3 tools/(review_batch|show_tx)\.py( |$)', r'(rg|grep|ls|wc|head|tail|cat|nl)( |$)',
-                         r'cd [^.]', r'find (?!.*-(exec|execdir|delete|ok|okdir|fprint|fprintf|fls))'),
+    'java-tx-reviewer': (r'python3 tools/(review_batch|show_tx)\.py( |$)',) + READ_ONLY,
+    'java-tx-commute-analyst': (r'python3 tools/commute_check\.py( |$)',) + READ_ONLY,
+    'java-tx-commute-reviewer': (r'python3 tools/commute_check\.py( |$)',) + READ_ONLY,
+}
+BASH_TOOLS = {
+    'java-tx-reviewer': 'python3 tools/review_batch.py, python3 tools/show_tx.py',
+    'java-tx-commute-analyst': 'python3 tools/commute_check.py',
+    'java-tx-commute-reviewer': 'python3 tools/commute_check.py',
 }
 BASH_DENY = (r'(^|\s)--pre(-glob)?(=|\s|$)',)          # rg --pre runs a program on every file
 WRITE_TOOLS = ('Write', 'Edit', 'MultiEdit', 'NotebookEdit')
@@ -128,11 +140,11 @@ def main():
                     block(f"{agent} may only write {WHERE[agent]}; this command writes {rel}.")
         if agent in BASH_ALLOW:
             if unsafe or targets and any(t not in SAFE_TARGETS for t in targets):
-                block('Reviewers run read-only commands only: no output redirects or command substitution. '
-                      'Write verdict files with the Write tool.')
+                block(f'{agent} runs read-only commands only: no output redirects or command substitution. '
+                      'Write your files with the Write tool.')
             for seg in segs:
                 if any(re.search(p, seg) for p in BASH_DENY) or not any(re.match(p, seg) for p in BASH_ALLOW[agent]):
-                    block('Reviewers may run python3 tools/review_batch.py, python3 tools/show_tx.py and read-only '
+                    block(f'{agent} may run {BASH_TOOLS[agent]} and read-only '
                           f'commands (rg, grep, ls, cat, head, tail, wc, find). Not allowed: {seg[:80]}')
     sys.exit(0)
 
