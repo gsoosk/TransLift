@@ -2,8 +2,7 @@
 output/
 clones/
 corpus/probe/_txscan/
-reviews/claims/
-reviews/logs/
+reviews/
 __pycache__/
 *.partial/
 
