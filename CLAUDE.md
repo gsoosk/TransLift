@@ -2,7 +2,7 @@
 
 This project builds a corpus of the database transactions in well-known open-source Java applications: it selects applications from GitHub (`docs/selection-rule.md`), extracts every transaction statically (`tools/txscan.py`, `docs/extractor.md`), has agents review every transaction against the source (`docs/review-rules.md`), and writes CSVs, a workbook and one Markdown file per transaction.
 
-- The pipeline is the `/tx-corpus` skill (`.claude/skills/tx-corpus/SKILL.md`). Its agents are in `.claude/agents/`: `java-repo-scout`, `java-tx-calibrator`, `txscan-maintainer`, `java-tx-reviewer`.
+- The pipeline is the `/tx-corpus` skill (`.claude/skills/tx-corpus/SKILL.md`). Its agents are in `.claude/agents/`: `java-repo-scout`, `java-tx-calibrator`, `txscan-maintainer`, `java-tx-reviewer`, and for the optional commutativity phase (`docs/commutativity-rules.md`) `java-tx-commute-analyst` and `java-tx-commute-reviewer`.
 - All state is in files and every step resumes. `python3 tools/review_status.py` shows where things stand; every tool has `--help`.
 
 ## Layout
@@ -17,8 +17,9 @@ This project builds a corpus of the database transactions in well-known open-sou
 | `clones/<app>/` | source checkouts (read-only) |
 | `output/<app>/out.json`, `output/_corpus/FROZEN.json` | extractor output and the review freeze |
 | `output/<app>/drafts/<kind>/<key>.md` | one draft per transaction, read by reviewers |
-| `reviews/` | `batches/`, `<app>/tx/<key>.json` verdicts, `<app>/added/`, `<app>/calibration.md`, `notes/`, `claims/` |
+| `reviews/` | `batches/`, `<app>/tx/<key>.json` verdicts, `<app>/added/`, `<app>/calibration.md`, `<app>/commute/<table>.json` commutativity judgments, `notes/`, `claims/` (gitignored) |
 | `output/<app>/out_reviewed.json`, `output/<app>/tx-blocks/`, `output/_corpus/deliver/`, `output/_corpus/build/` | results after review |
+| `output/<app>/commute/candidates.json`, `output/<app>/commute.json`, `output/_corpus/deliver/commute_*` | commutativity candidates and results |
 
 ## Rules for every agent
 

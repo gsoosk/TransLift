@@ -1,7 +1,7 @@
 ---
 name: tx-corpus
 description: Build or resume the Java transaction corpus - select well-known Java applications from GitHub by the selection rule, extract every database transaction with txscan, have reviewer agents check every transaction against the source, and build the CSVs, workbook and per-transaction Markdown files. Run as /tx-corpus [phase] [options].
-argument-hint: "[all|select|calibrate|fix|freeze|review|build|status] [--add N] [--min-stars N] [--parallel N] [--pilot N] [--max-batches N] [--skip-readonly] [--yes]"
+argument-hint: "[all|select|calibrate|fix|freeze|review|build|commute|status] [apps] [--add N] [--min-stars N] [--parallel N] [--pilot N] [--max-batches N] [--skip-readonly] [--kinds K] [--yes]"
 disable-model-invocation: true
 ---
 
@@ -13,7 +13,8 @@ You orchestrate the pipeline from the project root. All state lives in files, so
 
 ## Options (defaults)
 
-- phase: `all`, or one of `select`, `calibrate`, `fix`, `freeze`, `review`, `build`, `status`
+- phase: `all`, or one of `select`, `calibrate`, `fix`, `freeze`, `review`, `build`, `commute`, `status` (`all` runs 1-6 and the report; `commute` runs only when asked)
+- `--kinds explicit`: transaction kinds the `commute` phase pairs (comma-separated: `explicit`, `implicit`, `adhoc`)
 - `--add 20`: applications to add to the 20 seeds; `--min-stars 1000` for the candidate search
 - `--parallel 6`: agents running at the same time
 - `--pilot N`: before the full review, review a sample of N transactions per app (recommended: 5)
@@ -114,7 +115,18 @@ tools/recalc_xlsx.sh && python3 tools/verify_xlsx.py
 
 `verify_xlsx.py` must report 0 failed checks and 0 mismatches. If LibreOffice is missing, `recalc_xlsx.sh` says so; skip `verify_xlsx.py` and tell the user the workbook computes its formulas when opened in Excel.
 
-## 7. report
+## 7. commute (only when asked: `/tx-corpus commute [apps]`)
+
+Decides, operation by operation, which conflicting database operations of an app's reviewed transactions commute (as in VIC3), with one analyst and one reviewer agent per app. Needs phase 6 (`output/<app>/out_reviewed.json` and `output/<app>/tx-blocks/`). Rules: `docs/commutativity-rules.md`.
+
+1. Candidates: `python3 tools/commute_pairs.py [apps] [--kinds explicit]`. It prints per app the groups and pairs per table and warns when not every transaction of the kinds is reviewed. Unless `--yes`, show the user the pairs per app, name the large ones (more than about 2,000 pairs) and ask which apps to run; mention unreviewed transactions, which are left out until they are reviewed.
+2. Analyst: for each app (up to `--parallel` at a time), spawn `java-tx-commute-analyst` with "Analyse commutativity for <app>.". When it finishes, run `python3 tools/commute_check.py <app> | tail -1`, which prints `PASS · <done>/<total> groups done` or `FAIL · ...`. Until it says PASS, spawn it again with "Continue analysing commutativity for <app>." (large apps take several runs; there is no cap). If a run made no progress (the done count did not grow), retry once with the same prompt plus "Some of the work is missing; finish it."; if it again makes none, report the app and go on.
+3. Reviewer: then, per app, spawn `java-tx-commute-reviewer` with "Review commutativity for <app>." and continue the same way ("Continue reviewing commutativity for <app>.") until `python3 tools/commute_check.py <app> --reviewed | tail -1` says PASS.
+4. Report: `python3 tools/commute_report.py` (no arguments: the corpus files always cover every app whose analysis is complete) writes `output/<app>/commute.json` and `output/_corpus/deliver/commute_pairs.csv`, `commute_summary.csv` and `commute_stats.json`. Tell the user per app Cp, Cv, Cc and the rate, the main patterns, `unclear`, and how many groups the reviewer fixed.
+
+If transaction reviews or corrections change `out_reviewed.json` later (phase 6), the check reports the candidates as out of date: run step 1 again. Groups whose pairs changed then show as changed and new groups as missing; the agents redo only those (the analyst first, then the reviewer).
+
+## 8. report
 
 Tell the user, briefly:
 

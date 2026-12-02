@@ -53,6 +53,8 @@ Each phase can also run on its own and resumes from what is on disk: `/tx-corpus
 | `java-tx-calibrator` | your session's | one app: checkout, extractor run, per-app rules, 10-transaction spot check, report | `rules/<app>.json`, `reviews/<app>/calibration.md` |
 | `txscan-maintainer` | your session's | fixes systematic extractor problems, with a regression run over every app | `tools/txscan.py` |
 | `java-tx-reviewer` | Sonnet | one batch of transactions: a verdict per transaction | `reviews/` |
+| `java-tx-commute-analyst` | Sonnet | one app: decides which conflicting operation pairs commute (optional phase) | `reviews/<app>/commute/` |
+| `java-tx-commute-reviewer` | Sonnet | one app: checks every commutativity judgment and fixes wrong ones | `reviews/<app>/commute/` |
 
 Change a model in the agent's file (`.claude/agents/<name>.md`, `model:` line: `sonnet`, `opus`, `haiku`, `inherit` or a full model id). A hook (`tools/guard_paths.py`, wired in `.claude/settings.json`) keeps each agent's file writes inside its own folders and keeps reviewers to read-only shell commands; it is a guard rail, not a sandbox. The project's permission rules pre-approve the kit's own tools; edits to `tools/txscan.py` by the maintainer still ask for your approval.
 
@@ -76,15 +78,24 @@ It claims batches, so an interactive `/tx-corpus review` and the driver can run 
 
 Each verdict is tied to a content hash of the transaction it judged. `tools/apply_reviews.py` applies valid, current verdicts to the extractor output (`output/<app>/` + `reviews/` → `output/<app>/out_reviewed.json`): corrections replace operations and recompute counts, exclusions move to a separate list, and added transactions get ids `<app>:r1`, `r2`, .... If the extractor changes later, only transactions whose content changed lose their verdict; `tools/review_status.py` reports them and `tools/make_batches.py` puts them in new batches.
 
+## Commutativity (optional)
+
+`/tx-corpus commute [apps]` measures, as VIC3 does for transaction hops, how many conflicting database operations commute. A conflicting pair is two operations, of two reviewed transactions or of two instances of the same one, that share a table at least one of them writes. `tools/commute_pairs.py` lists every such pair, grouped by the two statements; `java-tx-commute-analyst` decides each group (different columns, commutes with a pattern such as `increment` or `disjoint-keys`, conflicts, or unclear) with `File:line` evidence; `java-tx-commute-reviewer` checks every decision and fixes wrong ones; `tools/commute_check.py` validates their files and `tools/commute_report.py` writes `output/_corpus/deliver/commute_pairs.csv` (one row per pair), `commute_summary.csv` (per app and in total: Cp, Cv, Cc and rate as in VIC3's Table 1, counts per pattern, reviewer fix rate) and `commute_stats.json`. Only explicit transactions take part by default (`--kinds`). Rules: `docs/commutativity-rules.md`. Every pair is judged, so the work grows quadratically with the transactions touching a table: mall's 35 explicit transactions give 494 pairs; Roller's 103 explicit ones about 7,800.
+
+```bash
+python3 -m unittest discover -s tests -v      # tests of the commutativity tools
+```
+
 ## Layout
 
 | Path | Contents |
 |---|---|
 | `.claude/skills/tx-corpus/SKILL.md` | the `/tx-corpus` orchestration |
-| `.claude/agents/` | the four agents |
+| `.claude/agents/` | the six agents |
 | `.claude/settings.json` | permissions for the tools, the path guard hook |
 | `CLAUDE.md` | project notes every agent reads |
-| `docs/` | selection rule, transaction kinds, review rules, extractor and per-app rules |
+| `docs/` | selection rule, transaction kinds, review rules, commutativity rules, extractor and per-app rules |
+| `tests/` | unit tests of the commutativity tools |
 | `tools/` | the extractor and every pipeline step (each has `--help`) |
 | `corpus/repos.tsv`, `corpus/pins/` | the app list and pinned commits (the 20 seeds are included) |
 | `corpus/probe/*.classes.txt` | class names of the seeds, for the near-duplicate check |
