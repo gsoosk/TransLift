@@ -22,19 +22,95 @@ FILE_KEYS = {'table', 'groups'}
 SQL_CHARS = 300
 FILE_LINE = re.compile(r'[A-Za-z0-9_$./-]+:\d+')
 
-PAIR_FIELDS = ['app', 'table', 'shared_tables', 'group_id', 'pair_id', 'shared_site', 'same_tx',
-               'tx_a', 'root_a', 'kind_a', 'op_a', 'at_a', 'call_a', 'rw_a', 'loop_a', 'cond_a',
-               'tx_b', 'root_b', 'kind_b', 'op_b', 'at_b', 'call_b', 'rw_b', 'loop_b', 'cond_b',
-               'verdict', 'pattern', 'conflict_type', 'confidence', 'group_verdict', 'overridden', 'columns',
-               'evidence', 'note', 'callers', 'review_status', 'analyst_verdict', 'review_note']
-SUMMARY_FIELDS = (['app', 'name', 'stage', 'kinds', 'txs_in_scope', 'txs_reviewed', 'ops', 'ops_without_table',
-                   'Cp', 'disjoint_columns', 'Cv', 'Cc', 'conflicts', 'unclear', 'rate_pct',
-                   'Cc_excl_fresh_key', 'rate_excl_fresh_key_pct']
-                  + [f"pattern_{p}" for p in PATTERNS] + [f"conflict_{c}" for c in CONFLICT_TYPES]
-                  + ['groups', 'groups_disjoint_columns', 'groups_Cv', 'groups_Cc', 'groups_unclear', 'groups_rate_pct',
-                     'groups_reviewed', 'groups_fixed', 'fix_rate_pct'])
-RATE_FIELDS = ('rate_pct', 'rate_excl_fresh_key_pct', 'groups_rate_pct', 'fix_rate_pct')
-SUM_FIELDS = [f for f in SUMMARY_FIELDS if f not in ('app', 'name', 'stage', 'kinds') + RATE_FIELDS]
+PATTERN_TEXT = {
+    'disjoint-keys': 'the two operations can never touch the same row',
+    'increment': 'relative updates (x = x + n) of columns neither operation reads',
+    'conditional-increment': 'relative updates whose guards come out the same in both orders',
+    'same-constant': 'both write the same constant values to the same columns',
+    'fresh-key-insert': 'inserts that differ only in database-generated keys (VIC3 genUUID model)',
+    'other': 'another reason, explained in the pair note'}
+CONFLICT_TEXT = {
+    'read-write': 'one reads (or matches in a predicate) what the other writes, inserts or deletes',
+    'write-write': 'both write the same columns of possibly the same row with values that can differ',
+    'return-value': 'the database ends the same, but a result the code uses (row count, generated id) differs',
+    'unique-key': 'both insert or claim the same unique value, so one fails depending on the order',
+    'other': 'another reason, explained in the pair note'}
+
+
+def _col(name):
+    return name.replace('-', '_')
+
+
+# column name -> meaning, for commute_pairs.csv (one row per operation pair)
+PAIR_COLUMNS = [
+    ('app', 'App slug (corpus/repos.tsv)'),
+    ('table', 'Table the pair is filed under: the first, alphabetically, of the tables they share'),
+    ('shared_tables', 'All tables the two operations share, ;-separated'),
+    ('group_id', 'Statement pair: operation pairs of the same two statements (call site, call, tables) share it'),
+    ('pair_id', 'Stable id of this operation pair'),
+    ('shared_site', 'True when the statement pair occurs in more than one pair of transactions (callers may differ)'),
+    ('same_tx', 'True when both operations belong to the same transaction (two concurrent instances of it)'),
+    ('tx_a', 'Key of transaction A'), ('root_a', 'Root method of transaction A'), ('kind_a', 'Kind of transaction A'),
+    ('op_a', 'Operation number in A (row n of "Database operations" in its tx-blocks file)'),
+    ('at_a', 'Call site of operation A (Class:line)'), ('call_a', 'Call of operation A'),
+    ('rw_a', 'R read, W write, L lock, U unknown (operation A)'),
+    ('loop_a', 'Operation A runs inside a loop in this transaction'),
+    ('cond_a', 'Operation A runs under a condition in this transaction'),
+    ('tx_b', 'Key of transaction B'), ('root_b', 'Root method of transaction B'), ('kind_b', 'Kind of transaction B'),
+    ('op_b', 'Operation number in B'), ('at_b', 'Call site of operation B'), ('call_b', 'Call of operation B'),
+    ('rw_b', 'R, W, L or U (operation B)'), ('loop_b', 'Operation B runs inside a loop'),
+    ('cond_b', 'Operation B runs under a condition'),
+    ('verdict', 'disjoint-columns | commutes | conflicts | unclear (unclear counts as a conflict)'),
+    ('pattern', 'Why it commutes: ' + '; '.join(f"{k}: {v}" for k, v in PATTERN_TEXT.items())),
+    ('conflict_type', 'Why it conflicts: ' + '; '.join(f"{k}: {v}" for k, v in CONFLICT_TEXT.items())),
+    ('confidence', 'high | medium | low'),
+    ('group_verdict', 'Verdict of the statement pair as a whole; differs from verdict when this pair has an override'),
+    ('overridden', 'True when this pair has its own verdict, different from its statement pair'),
+    ('columns', 'For disjoint-columns: the columns each side touches'),
+    ('evidence', 'File:line citations behind the verdict, |-separated'),
+    ('note', 'The reasoning, in at most two sentences'),
+    ('callers', 'For shared-site statement pairs: how the callers were compared'),
+    ('review_status', 'confirmed | fixed by the reviewer agent; empty before the review'),
+    ('analyst_verdict', "The analyst agent's verdict before the reviewer's fix (equals verdict when not fixed)"),
+    ('review_note', "The reviewer's note")]
+
+# column name -> meaning, for commute_summary.csv (one row per app, and TOTAL)
+SUMMARY_COLUMNS = ([
+    ('app', 'App slug (corpus/repos.tsv); TOTAL for the sum over all apps'),
+    ('app_name', 'Application name'),
+    ('stage', 'reviewed: every judgment passed the reviewer agent; analysed: analyst agent only'),
+    ('tx_kinds', 'Transaction kinds taking part (default explicit)'),
+    ('txs_of_kinds', 'Transactions of those kinds in the app'),
+    ('txs_included', 'Of those, the reviewed ones (confirmed, corrected or added) that take part'),
+    ('db_operations', 'Database operations in the included transactions'),
+    ('db_operations_without_table', 'Operations whose table is unknown; they form no pairs'),
+    ('conflicting_pairs', 'VIC3 Cp. Operation pairs from two transaction instances (possibly of the same transaction) '
+                          'that share a table at least one of them writes'),
+    ('pairs_disjoint_columns', 'Conflicting pairs that touch different columns of the shared table'),
+    ('pairs_column_conflict', 'VIC3 Cv. conflicting_pairs - pairs_disjoint_columns'),
+    ('pairs_commuting', 'VIC3 Cc. Pairs whose two orders leave the same data and give the same results'),
+    ('pairs_not_commuting', 'Pairs with an order-dependent outcome'),
+    ('pairs_unclear', 'Pairs the code did not settle; counted as not commuting'),
+    ('commute_rate_pct', 'VIC3 rate Cc/Cv. pairs_commuting / pairs_column_conflict x 100'),
+    ('pairs_commuting_excl_fresh_key_insert', 'pairs_commuting without the fresh-key-insert pattern'),
+    ('commute_rate_excl_fresh_key_insert_pct', 'pairs_commuting_excl_fresh_key_insert / pairs_column_conflict x 100')]
+    + [(f"commuting_{_col(p)}", f"Commuting pairs because {t}") for p, t in PATTERN_TEXT.items()]
+    + [(f"not_commuting_{_col(c)}", f"Non-commuting pairs because {t}") for c, t in CONFLICT_TEXT.items()]
+    + [('statement_pairs', 'Distinct statement pairs (the operation pairs of the same two statements form one); '
+                           'the statement_pairs_* columns count them by their own verdict'),
+       ('statement_pairs_disjoint_columns', 'Statement pairs that touch different columns'),
+       ('statement_pairs_column_conflict', 'statement_pairs - statement_pairs_disjoint_columns'),
+       ('statement_pairs_commuting', 'Statement pairs judged to commute'),
+       ('statement_pairs_unclear', 'Statement pairs judged unclear'),
+       ('statement_commute_rate_pct', 'statement_pairs_commuting / statement_pairs_column_conflict x 100'),
+       ('statement_pairs_reviewed', 'Statement pairs the reviewer agent checked (counted at stage reviewed only)'),
+       ('statement_pairs_fixed_by_reviewer', 'Statement pairs whose judgment the reviewer changed'),
+       ('reviewer_fix_rate_pct', 'statement_pairs_fixed_by_reviewer / statement_pairs_reviewed x 100')])
+PAIR_FIELDS = [c for c, _ in PAIR_COLUMNS]
+SUMMARY_FIELDS = [c for c, _ in SUMMARY_COLUMNS]
+RATE_FIELDS = ('commute_rate_pct', 'commute_rate_excl_fresh_key_insert_pct', 'statement_commute_rate_pct',
+               'reviewer_fix_rate_pct')
+SUM_FIELDS = [f for f in SUMMARY_FIELDS if f not in ('app', 'app_name', 'stage', 'tx_kinds') + RATE_FIELDS]
 
 
 def _hash(obj):
@@ -147,6 +223,21 @@ def load_candidates(slug):
     if not os.path.exists(p):
         raise SystemExit(f"{slug}: no candidates yet: run python3 tools/commute_pairs.py {slug}")
     return kitlib.jload(p)
+
+
+def blocks_problem(cands, index_mtime, source_mtime):
+    """Why the analyst's input, output/<app>/tx-blocks/, cannot be used for these candidates, or None.
+    index_mtime: modification time of tx-blocks/index.md (None if missing); source_mtime: of out_reviewed.json."""
+    app = cands['app']
+    fix = f"run python3 tools/export_blocks.py --reviewed {app} (phase 6)"
+    if index_mtime is None:
+        return f"{app}: no output/{app}/tx-blocks/: {fix}"
+    if source_mtime is not None and index_mtime < source_mtime:
+        return f"{app}: output/{app}/tx-blocks/ is older than out_reviewed.json: {fix}"
+    missing = sorted(k for k, t in cands['transactions'].items() if not t.get('block'))
+    if missing:
+        return f"{app}: {len(missing)} transactions have no file in output/{app}/tx-blocks/ ({', '.join(missing[:5])}): {fix}"
+    return None
 
 
 def outdated(slug, cands):
@@ -357,16 +448,17 @@ def _pct(n, d):
 
 
 def _rates(s):
-    s['rate_pct'] = _pct(s['Cc'], s['Cv'])
-    s['rate_excl_fresh_key_pct'] = _pct(s['Cc_excl_fresh_key'], s['Cv'])
-    s['groups_rate_pct'] = _pct(s['groups_Cc'], s['groups_Cv'])
-    s['fix_rate_pct'] = _pct(s['groups_fixed'], s['groups_reviewed'])
+    s['commute_rate_pct'] = _pct(s['pairs_commuting'], s['pairs_column_conflict'])
+    s['commute_rate_excl_fresh_key_insert_pct'] = _pct(s['pairs_commuting_excl_fresh_key_insert'],
+                                                       s['pairs_column_conflict'])
+    s['statement_commute_rate_pct'] = _pct(s['statement_pairs_commuting'], s['statement_pairs_column_conflict'])
+    s['reviewer_fix_rate_pct'] = _pct(s['statement_pairs_fixed_by_reviewer'], s['statement_pairs_reviewed'])
     return {f: s[f] for f in SUMMARY_FIELDS}
 
 
 def summarize(app, cands, rows, stage, name=''):
-    """Per-app summary (SUMMARY_FIELDS): VIC3's Cp, Cv, Cc and rate over pairs (with pattern and conflict type
-    counts), and over groups (statement pairs, by the group's own verdict)."""
+    """Per-app summary (SUMMARY_COLUMNS): VIC3's Cp, Cv, Cc and rate over operation pairs (with counts per pattern
+    and conflict type), and over statement pairs (by each statement pair's own verdict)."""
     v = collections.Counter(r['verdict'] for r in rows)
     pat = collections.Counter(r['pattern'] for r in rows if r['verdict'] == 'commutes')
     ct = collections.Counter(r['conflict_type'] for r in rows if r['verdict'] == 'conflicts')
@@ -374,23 +466,31 @@ def summarize(app, cands, rows, stage, name=''):
     reviewed = {r['group_id'] for r in rows if r['review_status']}
     fixed = {r['group_id'] for r in rows if r['review_status'] == 'fixed'}
     n_groups = len({r['group_id'] for r in rows})
-    s = {'app': app, 'name': name, 'stage': stage, 'kinds': ','.join(cands['kinds']),
-         'txs_in_scope': cands['coverage']['in_scope'], 'txs_reviewed': cands['coverage']['reviewed'],
-         'ops': cands['counts']['ops'], 'ops_without_table': cands['counts']['ops_without_table'],
-         'Cp': len(rows), 'disjoint_columns': v['disjoint-columns'],
-         'Cv': len(rows) - v['disjoint-columns'], 'Cc': v['commutes'], 'conflicts': v['conflicts'],
-         'unclear': v['unclear'], 'Cc_excl_fresh_key': v['commutes'] - pat['fresh-key-insert'],
-         'groups': n_groups, 'groups_disjoint_columns': gv['disjoint-columns'],
-         'groups_Cv': n_groups - gv['disjoint-columns'], 'groups_Cc': gv['commutes'], 'groups_unclear': gv['unclear'],
-         'groups_reviewed': len(reviewed), 'groups_fixed': len(fixed)}
-    s.update({f"pattern_{p}": pat[p] for p in PATTERNS})
-    s.update({f"conflict_{c}": ct[c] for c in CONFLICT_TYPES})
+    s = {'app': app, 'app_name': name, 'stage': stage, 'tx_kinds': ','.join(cands['kinds']),
+         'txs_of_kinds': cands['coverage']['in_scope'], 'txs_included': cands['coverage']['reviewed'],
+         'db_operations': cands['counts']['ops'], 'db_operations_without_table': cands['counts']['ops_without_table'],
+         'conflicting_pairs': len(rows), 'pairs_disjoint_columns': v['disjoint-columns'],
+         'pairs_column_conflict': len(rows) - v['disjoint-columns'], 'pairs_commuting': v['commutes'],
+         'pairs_not_commuting': v['conflicts'], 'pairs_unclear': v['unclear'],
+         'pairs_commuting_excl_fresh_key_insert': v['commutes'] - pat['fresh-key-insert'],
+         'statement_pairs': n_groups, 'statement_pairs_disjoint_columns': gv['disjoint-columns'],
+         'statement_pairs_column_conflict': n_groups - gv['disjoint-columns'],
+         'statement_pairs_commuting': gv['commutes'], 'statement_pairs_unclear': gv['unclear'],
+         'statement_pairs_reviewed': len(reviewed), 'statement_pairs_fixed_by_reviewer': len(fixed)}
+    s.update({f"commuting_{_col(p)}": pat[p] for p in PATTERNS})
+    s.update({f"not_commuting_{_col(c)}": ct[c] for c in CONFLICT_TYPES})
     return _rates(s)
 
 
 def combine(summaries):
     """The TOTAL row: counts summed, rates recomputed."""
     s = {f: sum(x[f] for x in summaries) for f in SUM_FIELDS}
-    s.update({'app': 'TOTAL', 'name': f"{len(summaries)} apps", 'stage': '',
-              'kinds': ','.join(sorted({k for x in summaries for k in x['kinds'].split(',') if k}))})
+    s.update({'app': 'TOTAL', 'app_name': f"{len(summaries)} apps", 'stage': '',
+              'tx_kinds': ','.join(sorted({k for x in summaries for k in x['tx_kinds'].split(',') if k}))})
     return _rates(s)
+
+
+def column_notes():
+    """Rows of commute_columns.csv: file, column, meaning."""
+    return ([{'file': 'commute_summary.csv', 'column': c, 'meaning': m} for c, m in SUMMARY_COLUMNS]
+            + [{'file': 'commute_pairs.csv', 'column': c, 'meaning': m} for c, m in PAIR_COLUMNS])

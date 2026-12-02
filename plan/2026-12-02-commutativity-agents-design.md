@@ -239,6 +239,11 @@ The reviewer fixes a wrong group verdict in place or adds or changes overrides; 
   own verdict); `commute_pairs.csv` carries evidence, columns, callers and the review note, so the delivered results
   can be audited without `reviews/`.
 - Both agents have the Edit tool, so the reviewer changes groups in place instead of rewriting whole files.
+- Summary columns have descriptive names (`conflicting_pairs` = Cp, `pairs_column_conflict` = Cv, `pairs_commuting`
+  = Cc, `commute_rate_pct`, `commuting_<pattern>`, `not_commuting_<type>`, `statement_pairs_*`), and the report
+  writes `commute_columns.csv` with the meaning of every column of both CSVs.
+- The analyst's input is `output/<app>/tx-blocks/` (phase 6 output); `commute_pairs.py` refuses while it is missing
+  or older than `out_reviewed.json`.
 
 ## Left to the builder
 

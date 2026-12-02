@@ -3,7 +3,8 @@
 
 Usage: commute_pairs.py [apps ...] [--kinds explicit[,implicit,adhoc]]
 
-  Reads output/<app>/out_reviewed.json (run tools/apply_reviews.py and export_blocks.py --reviewed first) and writes
+  Reads output/<app>/out_reviewed.json and checks that output/<app>/tx-blocks/ (export_blocks.py --reviewed), the
+  analyst's input, is complete and not older than it; then writes
   output/<app>/commute/candidates.json: every pair of database operations, operation by operation and including two
   instances of the same transaction, that share a table at least one of them writes. Only transactions of the given
   kinds (default explicit) with a review verdict (confirmed, corrected, added) take part. Pairs of the same two
@@ -35,7 +36,7 @@ def main():
     bad = [k for k in kinds if k not in kitlib.KINDS]
     if bad or not kinds:
         raise SystemExit(f"--kinds takes {', '.join(kitlib.KINDS)}")
-    apps = kitlib.app_list(a.apps)
+    apps, failed = kitlib.app_list(a.apps), False
     for app in apps:
         if not os.path.exists(kitlib.out_rev_json(app)):
             if a.apps:
@@ -53,6 +54,13 @@ def main():
                 os.remove(commutelib.candidates_path(app))
                 print(f"  removed the old output/{app}/commute/candidates.json")
             continue
+        index = os.path.join(kitlib.blocks_dir(app), 'index.md')
+        problem = commutelib.blocks_problem(c, os.path.getmtime(index) if os.path.exists(index) else None,
+                                            os.path.getmtime(kitlib.out_rev_json(app)))
+        if problem:
+            print(problem + '\n  the analyst reads these files, so no candidates were written')
+            failed = True
+            continue
         kitlib.jdump(c, commutelib.candidates_path(app))
         print(f"{app}: {n['pairs']:,} pairs in {n['groups']:,} groups over {len(c['tables'])} tables · "
               f"{cov['reviewed']}/{cov['in_scope']} {'/'.join(kinds)} transactions reviewed · "
@@ -61,14 +69,11 @@ def main():
             shared = sum(1 for g in gs if g['shared_site'])
             print(f"  {table:40s} {len(gs):5d} groups {sum(len(g['pairs']) for g in gs):7,d} pairs"
                   + (f"  ({shared} shared-site)" if shared else ''))
-        missing = [k for k, v in blocks.items() if v is None and k in c['transactions']]
-        if missing:
-            print(f"  warning: {len(missing)} transactions have no file in output/{app}/tx-blocks/: "
-                  f"run python3 tools/export_blocks.py --reviewed {app}")
         if cov['reviewed'] < cov['in_scope']:
             print(f"  warning: {cov['in_scope'] - cov['reviewed']} {'/'.join(kinds)} transactions are not reviewed "
                   f"and are left out until they are")
         print(f"  wrote {os.path.relpath(commutelib.candidates_path(app), kitlib.ROOT)}")
+    sys.exit(1 if failed else 0)
 
 
 if __name__ == '__main__':

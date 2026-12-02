@@ -108,6 +108,15 @@ class Candidates(unittest.TestCase):
         after = {g['group_id']: g['pairs_hash'] for g in groups_of(c2)}
         self.assertEqual(sum(before[k] != after[k] for k in before), 2)   # the two stock groups that involve k1
 
+    def test_blocks_problem(self):
+        blocks = {'k1': 'output/app/tx-blocks/explicit/00001_Svc.k1.md', 'k2': 'b2', 'k5': 'b5'}
+        c = commutelib.build_candidates('app', MAIN, blocks=blocks)
+        self.assertIsNone(commutelib.blocks_problem(c, index_mtime=20.0, source_mtime=10.0))
+        self.assertIn('no output/app/tx-blocks/', commutelib.blocks_problem(c, None, 10.0))
+        self.assertIn('older than out_reviewed.json', commutelib.blocks_problem(c, 5.0, 10.0))
+        partial = commutelib.build_candidates('app', MAIN, blocks={'k1': 'b1'})
+        self.assertIn('2 transactions have no file', commutelib.blocks_problem(partial, 20.0, 10.0))
+
     def test_pair_sides_carry_loop(self):
         looped = op('W', 'S:1', 'persist', writes=['weblog'])
         looped['loop'] = True
@@ -279,11 +288,19 @@ class Report(unittest.TestCase):
     def test_counts_cp_cv_cc_rate(self):
         rows = commutelib.resolve(self.c, self.judgments())
         s = commutelib.summarize('app', self.c, rows, 'reviewed')
-        self.assertEqual((s['Cp'], s['Cv'], s['Cc'], s['unclear']), (4, 3, 2, 1))
-        self.assertEqual(s['rate_pct'], 66.7)
-        self.assertEqual(s['rate_excl_fresh_key_pct'], 33.3)
-        self.assertEqual(s['pattern_increment'], 1)
+        self.assertEqual((s['conflicting_pairs'], s['pairs_column_conflict'], s['pairs_commuting'],
+                          s['pairs_unclear']), (4, 3, 2, 1))
+        self.assertEqual(s['commute_rate_pct'], 66.7)
+        self.assertEqual(s['commute_rate_excl_fresh_key_insert_pct'], 33.3)
+        self.assertEqual((s['commuting_increment'], s['commuting_fresh_key_insert']), (1, 1))
         self.assertEqual(list(s), commutelib.SUMMARY_FIELDS)
+
+    def test_every_column_has_a_meaning(self):
+        notes = commutelib.column_notes()
+        self.assertEqual([n['column'] for n in notes if n['file'] == 'commute_summary.csv'], commutelib.SUMMARY_FIELDS)
+        self.assertEqual([n['column'] for n in notes if n['file'] == 'commute_pairs.csv'], commutelib.PAIR_FIELDS)
+        self.assertTrue(all(n['meaning'].strip() for n in notes))
+        self.assertEqual(len(set(commutelib.SUMMARY_FIELDS)), len(commutelib.SUMMARY_FIELDS))
 
     def test_override_wins(self):
         js = self.judgments()
@@ -296,7 +313,8 @@ class Report(unittest.TestCase):
     def test_fix_rate_and_analyst_verdict(self):
         rows = commutelib.resolve(self.c, self.judgments(fix=True))
         s = commutelib.summarize('app', self.c, rows, 'reviewed')
-        self.assertEqual((s['groups_reviewed'], s['groups_fixed'], s['fix_rate_pct']), (4, 1, 25.0))
+        self.assertEqual((s['statement_pairs_reviewed'], s['statement_pairs_fixed_by_reviewer'],
+                          s['reviewer_fix_rate_pct']), (4, 1, 25.0))
         fixed = [r for r in rows if r['review_status'] == 'fixed']
         self.assertEqual([(r['verdict'], r['analyst_verdict']) for r in fixed], [('commutes', 'conflicts')])
         self.assertEqual(list(rows[0]), commutelib.PAIR_FIELDS)
@@ -304,7 +322,8 @@ class Report(unittest.TestCase):
     def test_combine_total(self):
         s = commutelib.summarize('app', self.c, commutelib.resolve(self.c, self.judgments()), 'reviewed')
         t = commutelib.combine([s, s])
-        self.assertEqual((t['app'], t['Cp'], t['Cc'], t['rate_pct']), ('TOTAL', 8, 4, 66.7))
+        self.assertEqual((t['app'], t['conflicting_pairs'], t['pairs_commuting'], t['commute_rate_pct']),
+                         ('TOTAL', 8, 4, 66.7))
 
 
 class Guard(unittest.TestCase):
