@@ -21,3 +21,4 @@ BroadleafCommerce_BroadleafCommerce	BroadleafCommerce/BroadleafCommerce	Broadlea
 thingsboard_thingsboard	thingsboard/thingsboard	ThingsBoard	IoT platform	Spring Data JPA + JdbcTemplate		seed	2026-10-12		
 apache_fineract	apache/fineract	Apache Fineract	Core banking	Spring Data JPA + JdbcTemplate		seed	2026-10-12		
 dhis2_dhis2-core	dhis2/dhis2-core	DHIS2 core	Health information system	Hibernate + JdbcTemplate		seed	2026-10-12		
+FudanSELab_train-ticket	FudanSELab/train-ticket	Train Ticket	Train ticketing (microservices benchmark)	Spring Data JPA (Hibernate) + MySQL, one database per service		rule	2026-11-05		added on request, not by the ranked search

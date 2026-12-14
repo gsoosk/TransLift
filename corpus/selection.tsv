@@ -1,0 +1,2 @@
+rank	repo	stars	decision	reason	date
+	FudanSELab/train-ticket		accept	requested directly, not from the ranked search. Deployable microservice train-ticketing application with its own domain and data; 25 of its poms use spring-boot-starter-data-jpa with mysql-connector-java (7 also use MongoDB), so relational persistence dominates; 532 non-test Java files, 12 with @Transactional.	2026-11-05

@@ -28,3 +28,9 @@ Chosen in an earlier session (October 2026) and pinned to the commits in `corpus
 | ThingsBoard | thingsboard/thingsboard | IoT platform | Spring Data JPA + JdbcTemplate |
 | Apache Fineract | apache/fineract | Core banking | Spring Data JPA + JdbcTemplate |
 | DHIS2 core | dhis2/dhis2-core | Health information system | Hibernate + JdbcTemplate |
+
+## Candidates examined
+
+| Rank | Repository | Stars | Decision | Reason | Date |
+|---|---|---|---|---|---|
+|  | FudanSELab/train-ticket |  | accept | requested directly, not from the ranked search. Deployable microservice train-ticketing application with its own domain and data; 25 of its poms use spring-boot-starter-data-jpa with mysql-connector-java (7 also use MongoDB), so relational persistence dominates; 532 non-test Java files, 12 with @Transactional. | 2026-11-05 |
