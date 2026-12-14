@@ -265,3 +265,139 @@ Suggestion for the orchestrator (not changed here): the `docs/extractor.md` blin
 is the whole method that holds the commit: code after an app commit point (Roller's `Weblogger.flush()`) ... are
 walked as part of it" is now out of date for commit-point regions, and the `commit_points` row of the rules
 table could say that such a region begins at its first write or locking read and ends at its last commit point.
+
+## 2026-11-05 — FudanSELab_train-ticket calibration (txscan 55c84539a215 to eae7417b5131)
+
+Input: both "Problems for the extractor" items of `reviews/FudanSELab_train-ticket/calibration.md`.
+Two apps are checked out (`clones/apache_roller`, `clones/FudanSELab_train-ticket`), so the baseline is
+`output/<app>/out_prev.json` for those two and the regression is
+`tools/run_all.sh apache_roller FudanSELab_train-ticket` then `python3 tools/regress.py --show 10`.
+The corpus was thawed (`tools/freeze.py check`: not frozen).
+
+### 1. JPA default table names ignored the physical naming strategy — fixed
+
+Cause: `prepare()` built the table of an `@Entity` without `@Table(name=...)` as `norm_table(table or name)`,
+i.e. the entity name lower-cased, which is only right for plain Hibernate/JPA
+(`PhysicalNamingStrategyStandardImpl`). Spring Boot installs `SpringPhysicalNamingStrategy`, which turns
+CamelCase into snake_case, so `PriceConfig` is `price_config`, not `priceconfig` — as the app's own native
+queries prove (`SELECT * FROM price_config`, PriceConfigRepository.java:21; `SELECT * from train_type`,
+TrainTypeRepository.java:20). Only the MyBatis-Plus branch applied `snake()`.
+
+Fix: a new `detect_table_naming(root, cfg_files, idx, rules)` decides once per app how an entity name that
+declares no table becomes one, returning `'snake'` or `'as-is'` plus the signal that decided it;
+`default_table()` applies it and `snake_physical()` implements Spring's casing exactly (an underscore goes in
+front of an upper-case letter only when the character before it is not upper case, so `HTTPClient` becomes
+`httpclient`, as both `SpringPhysicalNamingStrategy` and Hibernate 6's
+`CamelCaseToUnderscoresNamingStrategy` do it). The signals, in order of precedence:
+
+1. the new per-app rules key `jpa_table_naming` (`"snake"` or `"as-is"`) — the escape hatch, always wins;
+2. an **explicit strategy**: `physical[-_](naming[-_])?strategy` or the legacy Hibernate 4
+   `naming[-_]strategy` in any non-test `*.properties`, `*.yml`, `*.yaml` or `persistence.xml`, or a class in
+   the app whose supertype ends in `NamingStrategy` (never `ImplicitNamingStrategy`, which does not change
+   casing). The class simple name is looked up in `PHYSICAL_NAMING`: `SpringPhysicalNamingStrategy`,
+   `SpringNamingStrategy`, `CamelCaseToUnderscoresNamingStrategy`, `ImprovedNamingStrategy` give snake;
+   `PhysicalNamingStrategyStandardImpl`, `DefaultNamingStrategy`, `EJB3NamingStrategy` give as-is. A strategy
+   we do not know (a custom class, or an app class that only implements the interface) falls back to the JPA
+   default as-is and says so in the signal, so a calibrator sees it and can set the rule key; an app class
+   that *extends* a known strategy is classified by that strategy;
+3. a **Spring Boot build**: `spring-boot` or `org.springframework.boot` in the first `pom.xml`,
+   `build.gradle` or `build.gradle.kts` found (root first, test paths and `exclude_paths` skipped) gives snake;
+4. otherwise as-is, the JPA default.
+
+An explicit `@Table(name=...)`, `@TableName` or an orm.xml table-name attribute still always wins: the
+strategy is only consulted when `table_declared` is false. The JPA orm.xml/hbm.xml path got the same
+treatment, where before an entity or class element without a table element always kept the bare class name.
+The MyBatis-Plus branch (`BaseMapper[T]` and friends, `snake()`) is deliberately untouched: MyBatis-Plus has
+its own `tableUnderline` default, unrelated to Hibernate. Both decisions are visible in
+`stats.entity_table_naming` and `stats.entity_table_naming_signal`.
+
+Checked: train-ticket gives `snake` ("spring boot build (pom.xml)", Boot 2.3.12, no naming property anywhere);
+all ten entities named in the calibration are now right (`price_config`, `train_type`, `security_config`,
+`consign_record`, `wait_list_order`, `station_food_store`, `food_delivery_order`, `food_order`, `train_food`,
+`notify_info`), and the entities that declare a table keep it (`orders`, `trip2`, `consign_price`).
+apache_roller gives `as-is` ("no spring boot and no naming strategy: the JPA default"), so nothing moves.
+
+Known limit, not handled: a Spring Boot app that builds its own `LocalContainerEntityManagerFactoryBean` by
+hand (not through Boot's `EntityManagerFactoryBuilder`) does not get `SpringPhysicalNamingStrategy`, and we
+would still say snake. There is no cheap static signal for it; `jpa_table_naming: "as-is"` is the fix if a
+calibrator finds such an app.
+
+### 2. `@ElementCollection` / `@CollectionTable` tables were never attributed — fixed
+
+Cause: entity attribution read only `@Entity`/`@Table` and the XML mappings, so a collection table existed
+nowhere, although the name is statically available.
+
+Fix: `prepare()` now records `entities[fqn]['collections']` as a list of `{attr, table, eager}` for every
+`@ElementCollection` of the entity (its own fields and getters, plus those inherited from a
+`@MappedSuperclass`; another entity in the hierarchy owns its own collections). The table is
+`@CollectionTable(name=...)` when given (constants resolved through `const_str`), else the Hibernate implicit
+default "owner table, underscore, attribute" cased by the strategy of problem 1: `food_delivery_order` plus
+`foodList` gives `food_delivery_order_food_list`, `auth_user` plus `roles` gives `auth_user_roles`. The list
+is sorted by (table, attr) and computed after inheritance resolution, so a SINGLE_TABLE subclass uses its
+root's table.
+
+`TxBuilder.collection_tables(ent)` returns (read with the owner, written with the owner) and `op_tables` uses
+it: an entity-level operation that reads or locks the owner also reads the tables of its **EAGER** collections
+(flag `eager`); one that writes the owner (save, delete, derived delete) also writes **all** of its collection
+tables, since Hibernate rewrites them with the owner (flag `cascade`). A JPQL select adds the eager collection
+tables of every entity it names; a JPQL bulk `delete` adds the collection tables of its target as writes; a
+JPQL bulk `update` adds nothing. Lazy collections are not read-attributed: that needs the code to dereference
+them, which `docs/review-rules.md` leaves to reviewers (flag `lazy`). The flag names `eager` and `cascade` are
+the ones `docs/review-rules.md` already gives reviewers for exactly these two facts.
+
+Checked: 6 collection tables in train-ticket (`station_food_list` EAGER, `train_food_list`, `route_stations`,
+`route_distances`, `food_delivery_order_food_list`, `auth_user_roles`) and 0 in apache_roller (no
+`@ElementCollection` and no element-collection mapping). Of the 28 train-ticket transactions that touch one of
+the six owner entities, 17 now list the collection table (every eager read and every write); the remaining 11
+are read-only transactions over a *lazy* collection (Route, TrainFood, FoodDeliveryOrder, auth User getters),
+which stay a reviewer's `lazy` call.
+
+### Not fixed
+
+- The other "Problems for reviewers" of the calibration (the missing `auth_user` read behind
+  `AuthenticationManager.authenticate`, the if/else `multi-write` shape, interface-level `@Transactional`,
+  detached merges, the `InitData` seed loaders) are per-transaction review work, not extractor defects.
+- Lazy `@ElementCollection` reads (the 11 transactions above) are deliberately left out: attributing them
+  would mean tracking the dereference of a lazy collection inside the walk, and guessing it from the mapping
+  alone would add a wrong read to every transaction that merely loads the owner.
+- A MyBatis-Plus `@TableName` **without** a value still gets the lower-cased class name, not `snake()`, unlike
+  the `BaseMapper[T]` branch next to it. It is the same kind of inconsistency as problem 1, but no checked-out
+  app has such an entity, so the change would be unverifiable in this round. Left for an app that has one.
+
+### Regression (apache_roller and FudanSELab_train-ticket; the other 19 apps are not checked out)
+
+```
+apache_roller                                 unchanged
+FudanSELab_train-ticket                       same counts · 0 new, 0 gone, 58 changed
+```
+
+- apache_roller: unchanged, as predicted — 0 `@Entity` files, all 28 entities mapped in orm.xml with an
+  explicit table name, no `@ElementCollection`, and the app is detected as `as-is` anyway. Its 172 verdicts
+  stay valid (`tools/review_status.py`: 172 drafts, 172 verdicts, applied yes, calibration ok).
+- FudanSELab_train-ticket: 179 transactions and 285 operations before and after, 0% unknown table before and
+  after, no transaction appeared or disappeared, no subkind changed. All 58 changed records were diffed field
+  by field: the only differences are table renames of the ten entities (78 table-list changes), added
+  collection tables (18) and the two new flags (17) — nothing else, and no operation added or removed.
+- `python3 tools/check_recall.py`: 13/13 for FudanSELab_train-ticket and 0/0 for apache_roller, both
+  unchanged; TOTAL 13/13 = 100%.
+- Determinism: two consecutive runs of each app give identical `transactions` and `entities` and identical
+  stats except `stats.seconds_*`, as before. The new code sorts everything it iterates (`sorted(idx.types)`,
+  `sorted(idx.all_supers(...))`, collections sorted by (table, attr)); the config-file list comes from the
+  existing sorted `os.walk`.
+
+### Risk for the apps that cannot be run in this round
+
+- Problem 1 changes the table of a JPA entity only when the entity declares none *and* the app is detected as
+  Spring Boot (or declares a snake-casing strategy). That is the intended app-wide correction, so every
+  Spring Boot plus JPA app in the corpus will get renamed default tables when it is cloned: it makes them
+  right, but any existing verdict on such an app would go stale. Apps whose entities all declare a table
+  (apache_roller, and the typical plain-Hibernate app) are untouched, and non-Boot apps keep the old names.
+- Problem 2 can only *add* tables (and the `eager`/`cascade` flags) to operations on entities that have an
+  `@ElementCollection`, never remove or rename anything; an app without one is bit-identical.
+
+Suggestion for the orchestrator (not changed here; only `tools/txscan.py` and this log were touched):
+`docs/extractor.md` could now say that table attribution follows the build's physical naming strategy
+(`stats.entity_table_naming`), list `jpa_table_naming` in the per-app rules table, add `eager` and `cascade`
+to the extractor's own flags in `docs/review-rules.md:97`, and narrow the blind spot "Reads of eagerly fetched
+associations ... are not listed" to eager `@ManyToOne`/`@OneToOne`, since eager `@ElementCollection` reads and
+collection-table writes are now attributed.

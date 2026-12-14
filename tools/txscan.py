@@ -202,6 +202,99 @@ def snake(name):
     s = re.sub(r'(?<!^)(?=[A-Z])', '_', name).lower()
     return s
 
+def snake_physical(name):
+    """Spring Boot's SpringPhysicalNamingStrategy (and Hibernate 6's CamelCaseToUnderscoresNamingStrategy):
+    'PriceConfig' -> 'price_config'. An underscore goes in front of an upper-case letter only when the
+    character before it is not upper case, so 'HTTPClient' stays 'httpclient', as both of them do it."""
+    out = []
+    for i, c in enumerate((name or '').replace('.', '_')):
+        if i and c.isupper() and not out[-1].isupper():
+            out.append('_')
+        out.append(c)
+    return ''.join(out).lower()
+
+# How a physical naming strategy turns a logical name into a table name, by its class simple name.
+PHYSICAL_NAMING = {
+    'springphysicalnamingstrategy': 'snake',             # Spring Boot >= 1.4
+    'springnamingstrategy': 'snake',                     # Spring Boot 1.0-1.3 (Hibernate 4 NamingStrategy)
+    'camelcasetounderscoresnamingstrategy': 'snake',     # Hibernate 6 / Spring Boot 3
+    'improvednamingstrategy': 'snake',                   # Hibernate 4
+    'physicalnamingstrategystandardimpl': 'as-is',       # the Hibernate / JPA default
+    'defaultnamingstrategy': 'as-is',
+    'ejb3namingstrategy': 'as-is',
+}
+NAMING_PROP_RE = re.compile(r'physical[-_](?:naming[-_])?strategy|(?<![a-z_])naming[-_]strategy')
+NAMING_VALUE_RE = re.compile(r'(?:physical[-_](?:naming[-_])?strategy|(?<![a-z_])naming[-_]strategy)'
+                             r'["\']?\s*[:=]\s*["\']?([\w.$]+)')
+NAMING_XML_RE = re.compile(r'<property\b[^>]*\bname\s*=\s*"[\w.]*(?:physical_naming_strategy|naming_strategy)"'
+                           r'[^>]*\bvalue\s*=\s*"([^"]+)"')
+CFG_BASENAMES = ('pom.xml', 'build.gradle', 'build.gradle.kts', 'persistence.xml')
+CFG_SUFFIXES = ('.properties', '.yml', '.yaml')
+
+
+def is_naming_cfg(rel):
+    """Build and configuration files that can say how table names are built."""
+    b = os.path.basename(rel)
+    return b in CFG_BASENAMES or b.endswith(CFG_SUFFIXES)
+
+
+def detect_table_naming(root, cfg_files, idx, rules):
+    """How the ORM names the table of an @Entity that has no @Table(name=...): 'snake' or 'as-is'.
+
+    Plain JPA/Hibernate keeps the entity name as written (PhysicalNamingStrategyStandardImpl), so
+    `PriceConfig` is the table `priceconfig`. Spring Boot installs SpringPhysicalNamingStrategy instead,
+    which turns CamelCase into snake_case (`price_config`). Returns (naming, signal); the signal names
+    what decided it. Order: the `jpa_table_naming` rule, an explicit strategy (a property in a config
+    file or a strategy class in the code), then the build system. A strategy we do not recognise falls
+    back to the JPA default and says so, so a calibrator can set the rule key."""
+    forced = rules.get('jpa_table_naming')
+    if forced in ('snake', 'as-is'):
+        return forced, 'rule:jpa_table_naming'
+    boot = None
+    declared = []                                  # (file, strategy class) in file order
+    for rel in cfg_files:
+        try:
+            with open(os.path.join(root, rel), 'r', encoding='utf8', errors='replace') as fh:
+                x = fh.read(400000)
+        except Exception:
+            continue
+        b = os.path.basename(rel)
+        if b in ('pom.xml', 'build.gradle', 'build.gradle.kts') and boot is None:
+            if 'spring-boot' in x or 'org.springframework.boot' in x:
+                boot = rel
+        if not NAMING_PROP_RE.search(x):
+            continue
+        for m in NAMING_XML_RE.finditer(x):
+            declared.append((rel, m.group(1)))
+        for m in NAMING_VALUE_RE.finditer(x):
+            declared.append((rel, m.group(1)))
+    # a PhysicalNamingStrategy (or Hibernate 4 NamingStrategy) implemented in the application itself
+    for fqn in sorted(idx.types):
+        td = idx.types[fqn]
+        where = getattr(td.cu, 'rel', fqn) if td.cu is not None else fqn
+        for (r, _a, raw) in td.supers:
+            s = simple(r or raw or '')
+            if not s.endswith('NamingStrategy') or s == 'ImplicitNamingStrategy':
+                continue
+            # a subclass of a known strategy keeps its casing; a class that only implements the
+            # interface is custom and we cannot tell what it does
+            declared.append((where, s if simple(s).lower() in PHYSICAL_NAMING else fqn))
+            break
+    for where, cls in declared:
+        how = PHYSICAL_NAMING.get(simple(cls).lower())
+        if how:
+            return how, f"strategy {simple(cls)} ({where})"
+        return 'as-is', f"unknown strategy {simple(cls)} ({where}); assuming the JPA default"
+    if boot:
+        return 'snake', f"spring boot build ({boot})"
+    return 'as-is', 'no spring boot and no naming strategy: the JPA default'
+
+
+def default_table(name, naming):
+    """Table name of an entity (or logical name) that declares none."""
+    return snake_physical(name) if naming == 'snake' else name
+
+
 def is_servlet_signature(m):
     """Is this really the servlet method the container calls: non-private, (ServletRequest, ServletResponse)?
     Servlets often have private helpers named doGet/doPost/doPut with other parameters (Roller's
@@ -3014,6 +3107,13 @@ class TxBuilder:
                 'max_depth': max(visited.values()) if visited else 0}
 
     # --- tables -------------------------------------------------------------------------
+    def collection_tables(self, ent):
+        """(tables read with the owner, tables written with the owner) for an entity's @ElementCollections:
+        an EAGER collection is loaded by every find and entity query, and saving or deleting the owner
+        rewrites every collection table of the entity."""
+        colls = (self.entities.get(ent) or {}).get('collections') or []
+        return ([c['table'] for c in colls if c['eager']], [c['table'] for c in colls])
+
     def op_tables(self, op):
         """Return (reads, writes, flags, label) for an op."""
         reads, writes, flags = set(), set(), []
@@ -3039,10 +3139,11 @@ class TxBuilder:
                 flags.append('ddl_or_admin')
             if re.search(r'\bnextval\s*\(|\bcurrval\s*\(|\bnext\s+value\s+for\b|\.nextval\b', low):
                 flags.append('sequence')
-        etable, ejoined = None, []
+        etable, ejoined, ecoll_r, ecoll_w = None, [], [], []
         if ent and ent in self.entities and 'flush' not in flags:
             etable = self.entities[ent]['table']
             ejoined = self.entities[ent].get('joined') or []
+            ecoll_r, ecoll_w = self.collection_tables(ent)
         is_jpql = kind == 'jpql'
         if sql and isinstance(sql, str) and not is_jpql and kind != 'sql' and op.get('api') in ('jpa-query', 'spring-data'):
             if not re.search(r'\bfrom\s+[a-z_]+\b', sql) and re.search(r'\bfrom\s+[A-Z]', sql):
@@ -3053,12 +3154,13 @@ class TxBuilder:
         if sql and isinstance(sql, str) and not sql.startswith('NAMED:'):
             if is_jpql:
                 qop, names = jpql_entities(sql)
-                tabs = set()
+                tabs, ecolls = set(), set()
                 for n in names:
                     f = self.scan.entity_for_name(n)
                     tabs.add(self.entities[f]['table'] if f else n)
                     if f:
                         tabs.update(self.entities[f].get('joined') or [])
+                        ecolls.update(self.collection_tables(f)[0])
                 if o in ('W',) or qop in ('update', 'delete', 'insert'):
                     first = names[0] if names else None
                     if first:
@@ -3066,9 +3168,17 @@ class TxBuilder:
                         writes.add(self.entities[f]['table'] if f else first)
                         if f:
                             writes.update(self.entities[f].get('joined') or [])
+                            if qop == 'delete':
+                                # the rows of an element collection go with their owner
+                                ecw = self.collection_tables(f)[1]
+                                writes.update(ecw)
+                                if ecw:
+                                    flags.append('cascade')
                     reads |= tabs - writes
                 else:
-                    reads |= tabs
+                    reads |= tabs | ecolls
+                    if ecolls:
+                        flags.append('eager')
                 if re.search(r'for\s+update', sql, re.I):
                     flags.append('for_update')
             else:
@@ -3080,11 +3190,17 @@ class TxBuilder:
             (writes if o == 'W' else reads).add(op['table_hint'])
         elif etable:
             if o == 'W':
-                writes.update([etable] + ejoined)
+                writes.update([etable] + ejoined + ecoll_w)
+                if ecoll_w:
+                    flags.append('cascade')
             elif o == 'L':
-                reads.update([etable] + ejoined); flags.append('lock')
+                reads.update([etable] + ejoined + ecoll_r); flags.append('lock')
+                if ecoll_r:
+                    flags.append('eager')
             else:
-                reads.update([etable] + ejoined)
+                reads.update([etable] + ejoined + ecoll_r)
+                if ecoll_r:
+                    flags.append('eager')
         if not reads and not writes and not (set(flags) & NO_TABLE_FLAGS):
             flags.append('unknown_table')
         # app wrappers that add writes to audited operations (Kill Bill: history table + audit_log, after re-reading the row)
@@ -3165,7 +3281,7 @@ def prepare(app_dir, app, rules):
     """Index the code base, collect entities and DB call sites, and set up the transaction builder."""
     t0 = time.time()
     idx = Index(app_dir)
-    java_files, xml_files, stg_files = [], [], []
+    java_files, xml_files, stg_files, cfg_files = [], [], [], []
     for dp, dns, fns in os.walk(app_dir):
         dns[:] = sorted(d for d in dns if d not in ('.git', 'node_modules', 'target', 'build', '.gradle', '.idea'))
         for fn in sorted(fns):
@@ -3181,6 +3297,8 @@ def prepare(app_dir, app, rules):
                 xml_files.append(rel)
             elif fn.endswith('.stg'):
                 stg_files.append(rel)
+            if is_naming_cfg(rel):
+                cfg_files.append(rel)
     sources = {}
     for rel in java_files:
         try:
@@ -3194,6 +3312,9 @@ def prepare(app_dir, app, rules):
         idx.index_file(rel, src)
     idx.finalize()
     idx.build_ext_impls()
+    # how an entity without @Table(name=...) gets its table name in this build
+    table_naming, naming_signal = detect_table_naming(app_dir, cfg_files, idx, rules)
+    idx.table_naming, idx.table_naming_signal = table_naming, naming_signal
     # entities
     cres = BodyScanner(idx, {}, {}, {}, rules)   # used only to evaluate String constants in annotations
 
@@ -3225,7 +3346,11 @@ def prepare(app_dir, app, rules):
                 if table is None:
                     unresolved_table_consts.append((td.fqn, tv))
             versioned = any(any(a[0] == 'Version' for a in f.annots) for f in td.fields.values())
-            entities[td.fqn] = {'name': name, 'table': norm_table(table or name), 'table_declared': table is not None,
+            # no @Table(name=...): JPA takes the entity name, the physical naming strategy of the build
+            # then decides its casing (Spring Boot: snake_case)
+            dflt = default_table(name, table_naming) if 'Entity' in an else name
+            entities[td.fqn] = {'name': name, 'table': norm_table(table if table else dflt),
+                                'table_declared': table is not None,
                                 'versioned': versioned, 'jpa': 'Entity' in an}
             if 'Inheritance' in an:
                 st = ann_args(an['Inheritance'][2]).get('strategy') or ''
@@ -3263,7 +3388,9 @@ def prepare(app_dir, app, rules):
     xml_ents, named_queries = parse_jpa_xml(app_dir, xml_files)
     for cls, e in xml_ents.items():
         if cls in idx.types and cls not in entities:
-            entities[cls] = {'name': e['name'], 'table': norm_table(e['table']), 'table_declared': e.get('table_declared', True),
+            declared = e.get('table_declared', True)
+            tab = e['table'] if declared else default_table(e['table'], table_naming)
+            entities[cls] = {'name': e['name'], 'table': norm_table(tab), 'table_declared': declared,
                              'versioned': e['versioned'], 'jpa': True}
             for k in ('inheritance', 'hbm_subclass'):
                 if e.get(k):
@@ -3300,6 +3427,40 @@ def prepare(app_dir, app, rules):
             e['inherits'] = simple(root)
         elif strat == 'JOINED':
             e['joined'] = sorted({entities[x]['table'] for x in anc} - {e['table']})
+    # @ElementCollection: a collection table of its own, read with the owner when the collection is EAGER
+    # and rewritten whenever the owner is saved or deleted. @CollectionTable(name=...) wins; the default
+    # is <owner table>_<attribute>, cased by the same naming strategy as the entity tables.
+    def collection_tables(fqn, e):
+        out, seen = [], set()
+        for src in [fqn] + sorted(s for s in idx.all_supers(fqn) if s in idx.types):
+            std = idx.types.get(src)
+            if std is None or (src != fqn and (src in entities or not any(a[0] == 'MappedSuperclass' for a in std.annots))):
+                continue        # another entity owns its own collections; only @MappedSuperclass is shared
+            members = [(f.name, f.annots) for f in std.fields.values()]
+            for ms in std.methods.values():
+                for m in ms:
+                    g = re.match(r'(?:get|is)([A-Z]\w*)$', m.name)
+                    if g and not m.params:
+                        members.append((g.group(1)[0].lower() + g.group(1)[1:], m.annots))
+            for attr, annots in members:
+                an = {a[0]: a for a in annots}
+                if 'ElementCollection' not in an or attr in seen:
+                    continue
+                seen.add(attr)
+                tv = ann_args(an['CollectionTable'][2]).get('name') if 'CollectionTable' in an else None
+                tab = const_str(tv, fqn) if tv else None
+                if not tab:
+                    tab = e['table'] + '_' + default_table(attr, table_naming)
+                fetch = ann_args(an['ElementCollection'][2]).get('fetch') or ''
+                out.append({'attr': attr, 'table': norm_table(tab), 'eager': 'EAGER' in fetch})
+        return sorted(out, key=lambda c: (c['table'], c['attr']))
+    for fqn in sorted(entities):
+        e = entities[fqn]
+        if not e.get('jpa') or fqn not in idx.types:
+            continue
+        colls = collection_tables(fqn, e)
+        if colls:
+            e['collections'] = colls
     for td in idx.types.values():
         for (an, aq, aargs, al) in td.annots:
             if an in ('NamedQuery', 'NamedQueries', 'NamedNativeQuery', 'NamedNativeQueries'):
@@ -3485,6 +3646,9 @@ def run(app_dir, out_dir, app, commit, rules):
         'methods': n_methods, 'parse_error_files': idx.parse_errors, 'entities': len(entities),
         'entity_table_consts_unresolved': [f"{simple(c)}={v}" for (c, v) in getattr(idx, 'unresolved_table_consts', [])][:20],
         'versioned_entities': sum(1 for e in entities.values() if e['versioned']),
+        'entity_table_naming': getattr(idx, 'table_naming', 'as-is'),
+        'entity_table_naming_signal': getattr(idx, 'table_naming_signal', ''),
+        'entity_collection_tables': sum(len(e.get('collections') or []) for e in entities.values()),
         'mybatis_namespaces': len(mappers), 'mybatis_statements': sum(len(v) for v in mappers.values()),
         'db_call_sites': dbcalls, 'entry_points': len(tb.entry),
         'entry_points_by_kind': dict(collections.Counter(tb.entry.values())),
