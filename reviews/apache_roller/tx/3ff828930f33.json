@@ -1,0 +1,22 @@
+{
+ "key": "3ff828930f33",
+ "verdict": "corrected",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "MediaCollection.postMedia (MediaCollection.java:85-190), reached from RollerAtomServlet.service: fileMgr.createMediaFile(website, mf, errors) (:157, JPAMediaFileManagerImpl.java:203-219) opens the lazy transaction at strategy.store(mediaFile) (:204, op 1), committed by roller.flush() at :207. Everything after that flush in createMediaFile -- strategy.refresh(mediaFile.getDirectory()) (:208) and roller.getWeblogManager().saveWeblog(weblog) (:211) -- runs after the commit, in a new, uncommitted unit (only flushed later, conditionally, by updateThumbnail's own roller.flush() at :290 if the file is an image).",
+ "ops_remove": [
+  {
+   "n": 2,
+   "note": "strategy.refresh(mediaFile.getDirectory()) (JPAMediaFileManagerImpl.java:208) runs after roller.flush() at :207; same 'flush() then refresh()' pattern calibration.md lists for this file's other methods -- it runs outside the unit."
+  },
+  {
+   "n": 3,
+   "note": "roller.getWeblogManager().saveWeblog(weblog) (JPAMediaFileManagerImpl.java:211) also runs after the :207 flush; same 'second write after the method's own flush()' pattern noted for this file in reviews/notes/apache_roller-0001.md (createMediaFile specifically) -- it belongs to a new, uncommitted unit, not this one."
+  }
+ ],
+ "notes": "If mediaFile.isImageFile() (:217), updateThumbnail (JPAMediaFileManagerImpl.java:252-297) sets width/height on the already-persisted, now-managed MediaFile (dirty-check) and flushes again at :290 -- a further uncommitted write to roller_mediafile outside this unit's scope; not added given it is a separate, conditional unit of its own.",
+ "chash": "a7738da515c6",
+ "batch": "apache_roller-0009",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:56:31"
+}

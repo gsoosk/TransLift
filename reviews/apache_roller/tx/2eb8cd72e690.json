@@ -1,0 +1,18 @@
+{
+ "key": "2eb8cd72e690",
+ "verdict": "corrected",
+ "confidence": "medium",
+ "depth": "full",
+ "boundary": "EntryCollection.putEntry (EntryCollection.java:224-261), reached from RollerAtomServlet.service: the lazy transaction's single unit is everything mgr.saveWeblogEntry(rollerEntry) does (JPAWeblogEntryManagerImpl.java:182-283, called at :244), committed once by roller.flush() at :245. Before that, roller.getWeblogEntryManager().getWeblogEntry(pathInfo[2]) (:232) loads the entry being edited and copyToRollerEntry (:242) runs its WeblogCategory lookup (op 1) via getEntityManager(false); both auto-commit outside the unit. CacheManager.invalidate (:246) and the conditional addEntryReIndexOperation (:250, the 'async calls' effect) both run after the commit.",
+ "ops_remove": [
+  {
+   "n": 1,
+   "note": "getWeblogCategoryByName (JPAWeblogEntryManagerImpl.java:745, via EntryCollection.copyToRollerEntry at :400) runs at root line 242, before mgr.saveWeblogEntry() is called at :244; it auto-commits outside this unit (app fact in calibration.md)."
+  }
+ ],
+ "notes": "roller.getWeblogEntryManager().getWeblogEntry(pathInfo[2]) (EntryCollection.java:232) also runs a pre-boundary read (WeblogEntry via JPAPersistenceStrategy.load) that is not listed as its own op -- the draft's load() comment only shows 'DB R roller_properties' (op 13's path) and drops the weblogentry read from this call site, unlike other drafts in this batch which list both entities for a shared load() call site. Not actionable here since it is outside the boundary anyway (same reasoning as the removed op 1), but the draft's Code section for section 3 (JPAPersistenceStrategy.load) is incomplete.",
+ "chash": "3a7ffb2f8d52",
+ "batch": "apache_roller-0009",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:56:31"
+}

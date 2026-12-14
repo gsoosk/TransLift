@@ -1,0 +1,11 @@
+{
+ "key": "ae2d190ce140",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: Entries.execute (Entries.java:80) is a Struts2 action entry point with no enclosing tx; getWeblogEntries runs the entry search (op 1) and, when a category name is set, the category lookup (op 2), and buildBaseUrl's absolute-URL lookup reads a runtime property (op 3). All three go through getEntityManager(false), so each auto-commits on its own; there is no write anywhere on this path.",
+ "chash": "beb2fc015830",
+ "batch": "apache_roller-0006",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:51:22"
+}

@@ -1,0 +1,21 @@
+{
+ "key": "d70fe6c055d7",
+ "verdict": "corrected",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: FoodDeliveryController.updateSeatNo (FoodDeliveryController.java:70) calls FoodDeliveryServiceImpl.updateSeatNo, which reads food_delivery_order via findById (:145, own commit) then, if found, sets seatNo and saves it (:151, own commit).",
+ "ops_fix": [
+  {
+   "n": 2,
+   "writes": [
+    "food_delivery_order"
+   ],
+   "note": "t is reloaded by findById and only t.setSeatNo is called; the food list (food_delivery_order_food_list) is an uninitialised lazy @ElementCollection that is never touched, so Hibernate emits no collection SQL on this save (FoodDeliveryServiceImpl.java:151) -- known cascade over-approximation per calibration"
+  }
+ ],
+ "notes": "Per reviews/FudanSELab_train-ticket/calibration.md: cascade write to food_delivery_order_food_list is a documented over-approximation here (save re-saves a reloaded entity whose lazy collection is never touched).",
+ "chash": "d547184e7298",
+ "batch": "FudanSELab_train-ticket-0001",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:22:42"
+}

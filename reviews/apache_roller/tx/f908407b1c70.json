@@ -1,0 +1,13 @@
+{
+ "key": "f908407b1c70",
+ "verdict": "corrected",
+ "confidence": "high",
+ "depth": "full",
+ "subkind": "web/read-only",
+ "boundary": "No transaction ever commits: Comments.delete's writes (em.remove on each matching comment, op 3, JPAPersistenceStrategy.java:199, called from removeMatchingComments' loop at JPAWeblogEntryManagerImpl.java:715; em.persist on the comment's weblog via saveWeblog, op 4, JPAPersistenceStrategy.java:175, called from JPAWeblogEntryManagerImpl.removeComment:175) start the lazy JPA transaction but removeComment (JPAWeblogEntryManagerImpl.java:170-176) never calls Weblogger.flush(). PersistenceSessionFilter.doFilter's finally (ui/core/filters/PersistenceSessionFilter.java:49-67, mapped to /*) calls release() at the end of the request, which rolls back and closes the EntityManager, so the pending remove/persist are discarded and never reach the database. Only the reads (op 2 getWeblogEntry via resolveQueryEntry, op 1 getComments, op 5 the RuntimeConfigProperty lookup inside buildBaseUrl) actually run as SQL.",
+ "notes": "Matches reviews/apache_roller/calibration.md's explicit call-out for this key: 'no flush() on any path means the bulk delete is never committed.' Shape corrected from multi-write to read-only even though ops 3 and 4 remain in the code path, per the same pattern already verdicted for 685187ad6b50 GlobalCommentManagement.delete.",
+ "chash": "3ec37fd38fae",
+ "batch": "apache_roller-0006",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:51:22"
+}

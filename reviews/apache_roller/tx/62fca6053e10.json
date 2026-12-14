@@ -1,0 +1,25 @@
+{
+ "key": "62fca6053e10",
+ "verdict": "corrected",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "JPAPersistenceStrategy region begins lazily at the first write inside WeblogTemplateEditor.remove (called from TemplateCollection.deleteEntry:162); commits at roller.flush() (TemplateCollection.java:163). Java evaluates the method argument requireTemplate(weblog, pathInfo) before calling editor().remove(...), so requireTemplate's own read (mgr.getTemplate, JPAWeblogManagerImpl.java:552) runs before the region begins and auto-commits on its own, outside this unit.",
+ "ops_remove": [
+  {
+   "n": 2,
+   "note": "JPAWeblogManagerImpl.getTemplate (:552) is reached from TemplateCollection.requireTemplate, which TemplateCollection.deleteEntry:162 evaluates as an argument to editor().remove(...) before that call (and before any write) runs; it is a plain FlushModeType.COMMIT read with getEntityManager(false), so it auto-commits outside the region's boundary (same pre-begin-read pattern as calibration.md)."
+  }
+ ],
+ "ops_fix": [
+  {
+   "n": 5,
+   "cond": false,
+   "note": "The Weblog persist inside saveWeblog is reached from JPAWeblogManagerImpl.removeTemplate (:277), which WeblogTemplateEditor.remove calls unconditionally at :215 (mgr.removeTemplate(template), after the if-blocks, not guarded); it should not be marked conditional, same as op 4's unconditional remove on the same call."
+  }
+ ],
+ "notes": "Ops 1 and 3 (getTemplateByLink/getTemplateByAction) remain conditional: they only run on the WeblogTemplate.DEFAULT_PAGE branch (WeblogTemplateEditor.java:210-217).",
+ "chash": "9a8f150b2c77",
+ "batch": "apache_roller-0010",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:49:49"
+}

@@ -1,0 +1,41 @@
+{
+ "key": "f19e05e59473",
+ "verdict": "corrected",
+ "confidence": "medium",
+ "depth": "full",
+ "boundary": "Lazy JPA transaction: getFolderById (Bookmarks.java:229) and the whole first loop of getBookmark lookups (Bookmarks.java:240-246) run before any write in the method and auto-commit on their own, outside the unit. The second loop (Bookmarks.java:247-252) calls saveBookmark for each collected bookmark; the unit begins at the first strategy.store reached inside it (JPABookmarkManagerImpl.java:81, getEntityManager(true)) and stays open across the rest of that loop, committing once at Bookmarks.java:256 (WebloggerFactory.getWeblogger().flush()).",
+ "ops_remove": [
+  {
+   "n": 1,
+   "note": "getBookmark (JPABookmarkManagerImpl.java:89, called from Bookmarks.java:240) runs entirely inside the first loop, which only collects bookmarksToMove and contains no write; every iteration of this read finishes before the second loop's first write even starts, so it auto-commits on its own, outside this unit, per reviews/apache_roller/calibration.md."
+  }
+ ],
+ "ops_fix": [
+  {
+   "n": 2,
+   "flags_remove": [
+    "loop"
+   ],
+   "note": "getAllFolders (JPABookmarkManagerImpl.java:81) runs via Bookmarks.execute, called once, unconditionally, at Bookmarks.java:234 -- not inside any loop in this call path."
+  },
+  {
+   "n": 3,
+   "flags_add": [
+    "dirty-check"
+   ],
+   "note": "saveBookmark's own existence check (op4, JPABookmarkManagerImpl.java:71) loads the same id on the same EntityManager, returning the identical managed `bd` instance (JPA persistence-context identity), so em.contains(bd) is true in JPAPersistenceStrategy.store (JPAPersistenceStrategy.java:171-178): persist() is a no-op. The UPDATE of bookmark is written by dirty checking bd.setFolder(newFolder) (Bookmarks.java:245) at commit."
+  },
+  {
+   "n": 5,
+   "flags_add": [
+    "dirty-check"
+   ],
+   "note": "bookmark.getWebsite() is the Weblog already loaded earlier in the same request (same thread-local EntityManager), so it is already managed when JPAWeblogManagerImpl.saveWeblog calls strategy.store (JPAWeblogManagerImpl.java:102-107): persist() is a no-op. The UPDATE of weblog is written by dirty checking weblog.setLastModified(...) at commit."
+  }
+ ],
+ "notes": "Op4 (saveBookmark's existence-check read) is called once per bookmark in the second loop, before that iteration's store(). On the first iteration it runs before any write opened the lazy transaction and so technically auto-commits on its own; on later iterations the transaction opened by the first iteration's store() is still active, so the read runs inside the unit. Left as-is (loop-flagged) for the same reason as 5133e3f7135a (Bookmarks.delete) in this batch.",
+ "chash": "8fd1193a654d",
+ "batch": "apache_roller-0005",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:53:29"
+}

@@ -1,0 +1,11 @@
+{
+ "key": "1ea87d9661b9",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: MediaFileView.view optionally reads a directory by id (getMediaFileDirectory) and then delegates to execute(), which reads a directory (getMediaFileDirectory or getMediaFileDirectoryByName depending on which field is set); every read auto-commits on its own and there is no write anywhere in this path.",
+ "chash": "12ae1e5c38ee",
+ "batch": "apache_roller-0007",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

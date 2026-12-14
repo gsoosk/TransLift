@@ -1,0 +1,17 @@
+{
+ "key": "e3fba0cca918",
+ "verdict": "corrected",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: Setup.execute (web) calls Setup.loadSetupModel, which runs 8 reads (getUserCount, getWeblogCount, FrontpageSettings.isConfigured, and conditionally isUserIsAdmin's permission check and getWeblogs), each auto-committing on its own.",
+ "ops_remove": [
+  {
+   "n": 6,
+   "note": "getWeblogPermission (roller_permission) runs only inside JPAUserManagerImpl.checkPermission's `if (perm instanceof WeblogPermission)` branch (JPAUserManagerImpl.java:362). The only caller on this path is UIAction.isUserIsAdmin (UIAction.java:151), which always passes `new GlobalPermission(Collections.singletonList(GlobalPermission.ADMIN))` (UIAction.java:148) -- a GlobalPermission, never a WeblogPermission -- so the branch never runs. Same dead-branch pattern already reported in reviews/notes/apache_roller-0004.md and corrected the same way in bbbd7d0ee920 (this batch)."
+  }
+ ],
+ "chash": "980710f11396",
+ "batch": "apache_roller-0005",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

@@ -1,0 +1,30 @@
+{
+ "key": "fddecdfe22d0",
+ "verdict": "corrected",
+ "confidence": "medium",
+ "depth": "full",
+ "boundary": "MediaFileAdd.save loops over uploaded files. The real writes (persist MediaFile, refresh MediaFileDirectory, persist Weblog) all happen inside manager.createMediaFile (called at MediaFileAdd.java:200), which is itself a separate catalogued programmatic region (JPAMediaFileManagerImpl.createMediaFile, key 6e64f7049df5) that commits with its own internal flush() (JPAMediaFileManagerImpl.java:367) and, for image uploads, nests another region (updateThumbnail, key 1072bc347f3d, flush at :463); the walk from save() does not stop at that nested root, so those ops belong to the nested regions' own units, not to this one. What is left running directly in save() before it calls createMediaFile is only the config read in canSave (op4, JPAPersistenceStrategy.java:223, called from MediaFileAdd.java:191); that read runs before any write of save()'s own and auto-commits outside a transaction. save()'s own flush() at MediaFileAdd.java:94 (the commit point this root was catalogued on) normally finds nothing pending, since createMediaFile already committed internally.",
+ "ops_remove": [
+  {
+   "n": 1,
+   "note": "persist(MediaFile) (JPAPersistenceStrategy.java:175) runs inside JPAMediaFileManagerImpl.createMediaFile (:213), a separate catalogued programmatic region (key 6e64f7049df5) with its own commit; the walk from MediaFileAdd.save does not stop at that nested root."
+  },
+  {
+   "n": 2,
+   "note": "refresh(MediaFileDirectory) (JPAPersistenceStrategy.java:123) runs inside createMediaFile right after its own flush() (JPAMediaFileManagerImpl.java:367-368), both because it belongs to the nested region and because of the app's flush()-then-refresh() dead-read pattern noted in calibration."
+  },
+  {
+   "n": 3,
+   "note": "persist(Weblog) via saveWeblog (JPAPersistenceStrategy.java:175) also runs inside createMediaFile (reached after its internal flush), part of the nested region's own second, separately-committed unit, not save()'s."
+  },
+  {
+   "n": 5,
+   "note": "removeMediaFileTag (JPAMediaFileManagerImpl.java:949) is reached from MediaFile.updateTags only when an existing tag is dropped from getTags(); the MediaFile here is always `new MediaFile()` (MediaFileAdd.save:156) whose tagSet starts as an empty HashSet (MediaFile.java:76), so the removal loop never has an element to iterate and this call never actually runs from this root."
+  }
+ ],
+ "notes": "The boundary is entangled with two nested catalogued regions (createMediaFile, updateThumbnail) that each commit independently inside the loop; confidence kept at medium because the exact point at which save()'s own flush() finds something pending (e.g. a non-image upload where updateThumbnail is skipped) was not traced operation-by-operation.",
+ "chash": "f60ef7a06e01",
+ "batch": "apache_roller-0007",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

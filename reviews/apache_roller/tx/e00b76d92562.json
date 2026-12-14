@@ -1,0 +1,11 @@
+{
+ "key": "e00b76d92562",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No enclosing transaction: MediaFileView.deleteSelected calls doDeleteSelected (explicit, programmatic-region, key e8268b6f814a, commits on return) and then execute(), whose own reads (getMediaFileDirectory/getMediaFileDirectoryByName) auto-commit on their own; each statement/explicit unit commits separately.",
+ "chash": "7c8770b34c30",
+ "batch": "apache_roller-0007",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

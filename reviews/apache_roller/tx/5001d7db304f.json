@@ -1,0 +1,11 @@
+{
+ "key": "5001d7db304f",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction of its own: EntryEdit.publish (EntryEdit.java:173) is a Struts2 action entry point. hasUserPermission checks a real WeblogPermission (Weblog.java:443), so checkPermission's WeblogPermission branch genuinely runs here (op 1 getWeblogPermission; op 2/op 4 getWeblogByHandle/getWeblog resolving the permission's weblog, cache-miss then cache-hit paths) followed by the always-built GlobalPermission's role lookup (op 3 getRoles); all four auto-commit individually through getEntityManager(false). The method then calls `return save()` (EntryEdit.java:199), which is the separately-catalogued explicit programmatic-region EntryEdit.save (key 1a6b0e983438): it commits on its own, so the read-then-write shape is correct (own reads overlap the `weblog` table that save's unit also writes).",
+ "chash": "e7ab4300fcd1",
+ "batch": "apache_roller-0006",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:51:22"
+}

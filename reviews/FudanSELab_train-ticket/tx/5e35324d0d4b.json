@@ -1,0 +1,11 @@
+{
+ "key": "5e35324d0d4b",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: ContactsController.deleteContacts (ContactsController.java:58) calls ContactsServiceImpl.delete, which deletes contacts by id (ContactsServiceImpl.java:77, own commit) then reads contacts (:78, own commit, used only to report whether the delete worked).",
+ "chash": "f0f6ebfb8ef4",
+ "batch": "FudanSELab_train-ticket-0001",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:22:42"
+}

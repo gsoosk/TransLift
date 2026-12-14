@@ -1,0 +1,11 @@
+{
+ "key": "16b8677b64e9",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "EntryEdit.removeCreatedImages (EntryEdit.java:525-548), reached from EntryEdit.save's catch block (EntryEdit.java:332-333) after WebloggerFactory.getWeblogger().release() rolls back the failed edit (EntryEdit.java:329). The loop looks each created image up again (op 1), and when still found removes it (op 2), refreshes its parent directory (op 3) and updates the weblog's last-modified timestamp (op 4) -- all inside JPAMediaFileManagerImpl.removeMediaFile (lines 541-562), with no internal flush of its own, so ops 2-4 genuinely run in one open transaction. The unit commits at WebloggerFactory.getWeblogger().flush() (EntryEdit.java:546), only when createdImages is non-empty.",
+ "chash": "630e15cc1590",
+ "batch": "apache_roller-0006",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:51:22"
+}

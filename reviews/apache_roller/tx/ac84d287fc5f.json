@@ -1,0 +1,26 @@
+{
+ "key": "ac84d287fc5f",
+ "verdict": "corrected",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: Install.bootstrap (web) calls WebloggerFactory.bootstrap and WebloggerImpl.initialize (explicit, commits on return), BootstrapSecurity.completeIfInstalled (explicit, commits on return), then WebloggerStartup.prepare, which runs raw JDBC on DatabaseInstaller's own Connection and (manual install type only) calls the explicit regions upgradeTo400 and SQLScriptRunner.runScript, each committing separately; its own getDatabaseVersion/setDatabaseVersion/updateDatabaseVersion statements auto-commit individually.",
+ "ops_add": [
+  {
+   "op": "W",
+   "at": "DatabaseInstaller:116",
+   "call": "setDatabaseVersion",
+   "writes": [
+    "roller_properties"
+   ],
+   "cond": true,
+   "api": "jdbc",
+   "sql": "insert into roller_properties values(?,?)",
+   "note": "Same miss as in a8d99a28a1e7 (Install.execute): DatabaseInstaller.isUpgradeRequired (DatabaseInstaller.java:101-135), reached from WebloggerStartup.prepare at both the manual branch (:190) and the auto branch (:201), inserts a fresh version row at :116 when getDatabaseVersion() returns < 0 (fresh, empty database); the extractor's walk stops at the two reads in getDatabaseVersion and never follows this write."
+  }
+ ],
+ "notes": "Already a multi-write record via the called explicit regions; the added write does not change the shape.",
+ "chash": "991989f71d17",
+ "batch": "apache_roller-0005",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

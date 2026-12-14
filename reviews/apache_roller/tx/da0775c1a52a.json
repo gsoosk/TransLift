@@ -1,0 +1,21 @@
+{
+ "key": "da0775c1a52a",
+ "verdict": "corrected",
+ "confidence": "medium",
+ "depth": "full",
+ "boundary": "CategoryCollection.deleteEntry (CategoryCollection.java:146-174), reached from RollerAtomServlet.service, really runs as two sequential committed units, not one. If moveTo is given: mgr.moveWeblogCategoryContents(category, target) (:162) opens the lazy transaction with its reads (ops 6, 5) and its entry-reassignment writes (op 2, loop; op 3 if the category is the Blogger-API category), committed by roller.flush() at :163. Otherwise mgr.isWeblogCategoryInUse(category) (:164, op 1) just reads and auto-commits, no transaction opens. Either way, mgr.removeWeblogCategory(category) (:169) then opens a fresh transaction with strategy.remove(cat) (op 4) and the weblog last-modified update via roller.getWeblogManager().saveWeblog (JPAWeblogEntryManagerImpl.java:400, also mapped to op 3's generic store() site), committed by roller.flush() at :170.",
+ "ops_fix": [
+  {
+   "n": 3,
+   "flags_remove": [
+    "cond"
+   ],
+   "note": "op 3 (weblog persist via the generic JPAPersistenceStrategy.store) is reached two ways: conditionally from moveWeblogCategoryContents (JPAWeblogEntryManagerImpl.java:134, only when the category being moved is the Blogger-API category) and unconditionally from removeWeblogCategory's own roller.getWeblogManager().saveWeblog(cat.getWeblog()) call (:400), which always runs at the end of removeWeblogCategory. The extractor's Code section only shows the first path (the second was missed), so the merged op is marked conditional when at least one real path to it is not."
+  }
+ ],
+ "notes": "Two pre-transaction reads the extractor's walk never reaches are also missing, consistent with other roots in this file: requireCategory (CategoryCollection.java:38, calls getWeblogCategory(Weblog,String), JPAWeblogEntryManagerImpl.java:796) and mgr.getWeblogCategories(weblog) (:39, named query WeblogCategory.getByWeblog). Both run via getEntityManager(false) before either flush point and would be outside both units' boundaries, so they are not added.",
+ "chash": "cd1509544161",
+ "batch": "apache_roller-0009",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:57:07"
+}

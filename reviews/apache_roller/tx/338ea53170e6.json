@@ -1,0 +1,11 @@
+{
+ "key": "338ea53170e6",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: Bookmarks.folderCreated (web) delegates to Bookmarks.execute, which runs one read (getAllFolders -> bookmark_folder), auto-committing on its own.",
+ "chash": "9a5d5e205b75",
+ "batch": "apache_roller-0005",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

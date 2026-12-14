@@ -1,0 +1,25 @@
+{
+ "key": "89103a5bf561",
+ "verdict": "corrected",
+ "confidence": "medium",
+ "depth": "full",
+ "boundary": "JPAPersistenceStrategy region begins lazily at the first write inside JPAWeblogEntryManagerImpl.removeWeblogEntry (JPAWeblogEntryManagerImpl.java:258-297), called from BloggerAPIHandler.deletePost:107; commits at roller.flush() (:108). removeWeblogEntry's own getComments(csc) read (:266) runs before any write and before the EM's transaction begins (JPAPersistenceStrategy.getDynamicQuery uses getEntityManager(false)), so it auto-commits on its own, outside this unit.",
+ "ops_remove": [
+  {
+   "n": 1,
+   "note": "getComments (JPAWeblogEntryManagerImpl.java:665-685/683, DynamicQuery with getEntityManager(false)) is the first statement of removeWeblogEntry (:266), unconditionally run before the loop's strategy.remove(comment) opens the lazy transaction; it auto-commits outside the region, same pre-begin-read pattern as calibration.md."
+  }
+ ],
+ "ops_fix": [
+  {
+   "n": 7,
+   "entity": "WeblogEntryTagAggregate",
+   "note": "The executeUpdate at JPAWeblogEntryManagerImpl.java:1262 is the named update WeblogEntryTagAggregate.removeByTotalLessEqual (DELETE FROM WeblogEntryTagAggregate); the entity column wrongly shows Weblog, the table (roller_weblogentrytagagg) is correct."
+  }
+ ],
+ "notes": "Ops 5 and 6 (updateTagCount's two reads, JPAWeblogEntryManagerImpl.java:1218/1228) also use getEntityManager(false) and could, on the path where entry.getTags() is processed before any comment is removed (e.g. no comments on the entry), run before any write opens the transaction; kept them because on the common path (comments present) a write has already begun the unit by the time the tags loop runs. Confidence lowered to medium for this edge case.",
+ "chash": "5ffce1059af5",
+ "batch": "apache_roller-0010",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:49:49"
+}

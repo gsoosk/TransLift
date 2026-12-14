@@ -1,0 +1,17 @@
+{
+ "key": "9f84145a3b4b",
+ "verdict": "corrected",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "EntryCollection.deleteEntry (EntryCollection.java:264-287), reached from RollerAtomServlet.service, inside if (RollerAtomHandler.canEdit(user, rollerEntry)) (:270, explaining why every op is flagged conditional). mgr.removeWeblogEntry(rollerEntry) (:275) begins the lazy transaction at its first required write, strategy.remove(comment) in the comments loop (JPAWeblogEntryManagerImpl.java:183); roller.flush() at :276 commits. getComments(csc) (:180, op 1) runs via getEntityManager(false) before that first write and auto-commits outside the unit (app fact in calibration.md). getWeblogEntry(pathInfo[2]) (:267, loading the entry to delete) and reindexEntry (:272) both also run before the unit, via plain reads/effects.",
+ "ops_remove": [
+  {
+   "n": 1,
+   "note": "getComments (JPAWeblogEntryManagerImpl.java:630-685, called at :180 of removeWeblogEntry) runs strategy.getDynamicQuery->getEntityManager(false), before strategy.remove(comment) (op 2) opens the lazy transaction in the following loop; auto-commits outside the unit."
+  }
+ ],
+ "chash": "9d3b2f5f3e41",
+ "batch": "apache_roller-0009",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:56:31"
+}

@@ -1,0 +1,11 @@
+{
+ "key": "99f4d2188f55",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: Templates.execute runs three auto-commit reads of weblog_custom_template (getTemplates, JPAWeblogManagerImpl.java:647; getTemplateByAction via WeblogSharedTheme.getStylesheet, :604; getTemplateByLink, :578), all via getEntityManager(false).",
+ "chash": "e2d642002462",
+ "batch": "apache_roller-0008",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

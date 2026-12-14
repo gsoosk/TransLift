@@ -1,0 +1,22 @@
+{
+ "key": "49d54c006d5b",
+ "verdict": "corrected",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "doIncludeMediaFileInGallery calls manager.updateMediaFile (MediaFileBase.java:42), which is itself a separate catalogued programmatic region (JPAMediaFileManagerImpl.updateMediaFile:297, key 5dffd0373008) that persists the MediaFile and commits with its own internal flush() (JPAMediaFileManagerImpl.java:118) before returning; this walk does not stop at that nested root. The refresh right after that internal flush (JPAMediaFileManagerImpl.java:120) is a dead read outside any transaction (app's flush()-then-refresh() pattern). What is left for this root is the weblog write that updateMediaFile issues after its own internal flush (saveWeblog's store, JPAPersistenceStrategy.java:175, called at JPAMediaFileManagerImpl.java:123): that opens a new, uncommitted unit which is this root's real transaction, and it commits at MediaFileBase.java:44 (Weblogger.flush()).",
+ "ops_remove": [
+  {
+   "n": 1,
+   "note": "persist(MediaFile) (JPAPersistenceStrategy.java:175, store called at JPAMediaFileManagerImpl.java:301) runs inside updateMediaFile before its own internal flush() (:118); it belongs to that separately catalogued region's unit (key 5dffd0373008), not this root's."
+  },
+  {
+   "n": 2,
+   "note": "refresh(MediaFileDirectory) (JPAPersistenceStrategy.java:123, called at JPAMediaFileManagerImpl.java:120) runs immediately after updateMediaFile's own internal flush() and is a dead read outside any committed or pending unit, per the app's flush()-then-refresh() pattern."
+  }
+ ],
+ "notes": "",
+ "chash": "ce7b49aad370",
+ "batch": "apache_roller-0007",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

@@ -1,0 +1,12 @@
+{
+ "key": "8909aa567bec",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: Install.upgrade (web) calls WebloggerStartup.upgradeDatabase -> DatabaseInstaller.upgradeDatabase, raw JDBC on its own Connection. It calls two explicit regions that each commit separately (upgradeTo400 at DatabaseInstaller.java:114, SQLScriptRunner.runScript via simpleUpgrade at :228), then runs its own updateDatabaseVersion write (DatabaseInstaller.java:253), which auto-commits on its own statement.",
+ "notes": "upgradeTo400 (11fbbb1a491d) is really 5 separately-committing units per reviews/apache_roller/calibration.md, not one; that does not change this record's own 3 ops or its multi-write shape (already >= 2 write units without that nuance), so left as-is here.",
+ "chash": "fce3b3350ff2",
+ "batch": "apache_roller-0005",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

@@ -1,0 +1,37 @@
+{
+ "key": "a8d06bbcfcf9",
+ "verdict": "corrected",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "Comments.update (Comments.java:303): the unit runs the two loops over deletes (op 1 getComment, op 2 removeComment -> roller_comment/weblog writes) and over ids/approvals (op 1 getComment again, op 3 saveComment -> roller_comment, op 4 saveWeblog cascade -> weblog) and commits at WebloggerFactory.getWeblogger().flush() (Comments.java:394). Everything after the flush runs outside the unit: CacheManager.invalidate (:398), the mail notifications (MailUtil.sendEmailApprovalNotifications, :404-405), the search reindex loop (:409-415), and the trailing `return execute()` (:435) which re-enters the already-catalogued read-only implicit root Comments.execute/loadComments (key 3b7e067d54c7).",
+ "ops_remove": [
+  {
+   "n": 5,
+   "note": "getComments' getResultList (JPAWeblogEntryManagerImpl.java:683) is only reached through the trailing `return execute()` at Comments.java:435, after the flush() commit at :394; it belongs to the separately-catalogued Comments.execute/loadComments root (key 3b7e067d54c7), not this unit."
+  },
+  {
+   "n": 6,
+   "note": "User.getByUserName's getSingleResult (JPAUserManagerImpl.java:199) is reached via WeblogEntry.getCreator inside MailUtil.sendEmailNotification, only called from sendEmailApprovalNotifications at Comments.java:404-405, after the flush() at :394."
+  },
+  {
+   "n": 7,
+   "note": "The RuntimeConfigProperty find (JPAPersistenceStrategy.java:223, 'users.comments.emailnotify') is read inside MailUtil.sendEmailNotification:268, reached only through the post-flush mail call at Comments.java:404-405."
+  },
+  {
+   "n": 8,
+   "note": "The User find (JPAPersistenceStrategy.java:223, cache-hit path in JPAUserManagerImpl.getUserByUserName) is reached by the same post-flush getCreator/mail chain as op 6."
+  }
+ ],
+ "effects_add": [
+  {
+   "kind": "email",
+   "at": "MailUtil.java:446",
+   "note": "MailUtil.sendEmailApprovalNotifications (called from Comments.java:404-405, after the flush() commit) -> sendEmailNotification -> sendHTMLMessage/sendTextMessage, guarded by MailUtil.isMailConfigured() and, per-recipient, by the users.comments.emailnotify property; the header's generic 'async calls: 1' line does not name this as an email effect."
+  }
+ ],
+ "notes": "Ops 1-4 all run before the flush() and check out against the code. The header's synchronized-method lock note (LRUCacheImpl via CacheManager.invalidate) also fires only after the commit, for completeness.",
+ "chash": "0a5294e6d228",
+ "batch": "apache_roller-0006",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:51:39"
+}

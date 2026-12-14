@@ -1,0 +1,11 @@
+{
+ "key": "939f63c7ea42",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: MediaFileEdit.execute only reads. getMediaFile (op1, JPAMediaFileManagerImpl.java:349-369) and the RuntimeConfigProperty lookup behind MediaFile.getPermalink's absolute-URL building (op2, JPAPersistenceStrategy.java:223) each auto-commit on their own via getEntityManager(false); there is no write and no flush() anywhere in this path.",
+ "chash": "af38adc64c1c",
+ "batch": "apache_roller-0007",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

@@ -1,0 +1,11 @@
+{
+ "key": "de14104037eb",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: FoodController.createFoodOrder calls FoodServiceImpl.createFoodOrder, which does a findByOrderId (own commit) then, if absent, a save (own commit); the RabbitMQ send after the save runs after that commit and is unprotected.",
+ "chash": "b1f8e244b88b",
+ "batch": "FudanSELab_train-ticket-0002",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:21:45"
+}

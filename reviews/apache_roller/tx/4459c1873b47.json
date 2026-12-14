@@ -1,0 +1,11 @@
+{
+ "key": "4459c1873b47",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: MediaFileView.fetchDirectoryContentLight just calls execute(), which reads a directory (getMediaFileDirectory or getMediaFileDirectoryByName, depending on which field is set) and returns; both auto-commit on their own and there is no write anywhere in this path.",
+ "chash": "a63ac2c4bbb5",
+ "batch": "apache_roller-0007",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

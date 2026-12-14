@@ -1,0 +1,12 @@
+{
+ "key": "f140b3cbd1a0",
+ "verdict": "confirmed",
+ "confidence": "medium",
+ "depth": "full",
+ "boundary": "JPAPersistenceStrategy region in Members.save: getWeblogPermissionsIncludingPending (Members.java:84) and the whole admin-check loop (Members.java:102-116, perms.getUser() reads) run on auto-commit EMs before any write. The unit begins lazily at the write inside whichever call to userMgr.revokeWeblogPermission/grantWeblogPermission (Members.java:128/132/134) processes the first changed permission; it commits at WebloggerFactory.getWeblogger().flush() (Members.java:144).",
+ "notes": "Each revoke/grant call reads its permission (op 1/op 2) before writing it; for the first write-performing permission in the loop that read runs before the lazy begin, but for every later permission in the same loop the read runs inside the already-open transaction from the prior iteration's write. Since the loop can process 1..N changed permissions, ops 1/2/5/6/7/8 cannot be cleanly assigned in/out without knowing how many permissions change; kept as drafted rather than guessing, confidence lowered to medium.",
+ "chash": "2fc3b74b2052",
+ "batch": "apache_roller-0008",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

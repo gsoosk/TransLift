@@ -1,0 +1,12 @@
+{
+ "key": "fdc5e418c7b6",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: OrderOtherController.updateOrder calls OrderOtherServiceImpl.updateOrder, which does a findById (own commit) then, if present, sets fields on the loaded order and saves it (own commit).",
+ "notes": "Per calibration, the save is on an entity loaded by an earlier, already-committed findById with no enclosing transaction, so no dirty-check write is added.",
+ "chash": "e4f2e07679e0",
+ "batch": "FudanSELab_train-ticket-0002",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:22:37"
+}

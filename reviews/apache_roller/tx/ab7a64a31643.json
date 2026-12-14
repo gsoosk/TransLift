@@ -1,0 +1,12 @@
+{
+ "key": "ab7a64a31643",
+ "verdict": "confirmed",
+ "confidence": "medium",
+ "depth": "full",
+ "boundary": "No transaction: RollerAtomServlet.service (the real servlet entry point, RollerAtomServlet.java:61) dispatches to doGet/doPost/doPut/handler.deleteEntry. Its own reads auto-commit one by one through JPAPersistenceStrategy's lazily-begun EM. The DELETE path's own writes (ops 10, 19: MediaCollection.deleteEntry -> JPAMediaFileManagerImpl.removeMediaFile, JPAMediaFileManagerImpl.java:541-562) call strategy.remove/strategy.store but that method never calls roller.flush(), so these writes are never committed: PersistenceSessionFilter.doFilter's finally calls release() (JPAPersistenceStrategy.java:144), which rolls back and closes the EM at the end of the request. The GET/POST/PUT paths each call into one of the 11 listed explicit-region transactions (TemplateCollection/EntryCollection/MediaCollection/CategoryCollection methods), each of which commits on its own flush().",
+ "notes": "Op 22 (UserRole/userrole read, JPAUserManagerImpl:595) is attributed to a call from WeblogEntry.hasWritePermissions:915, but that line constructs GlobalPermission(List<String>) (GlobalPermission.java:79-82), which does not touch the database; the extractor appears to have matched the wrong GlobalPermission overload by argument count. The read is nonetheless real: JPAUserManagerImpl.checkPermission (JPAUserManagerImpl.java:355-380), reached from the same hasWritePermissions call a few lines later, unconditionally builds `new GlobalPermission(user)` (the User-arg constructor, GlobalPermission.java:54-72) which does call getRoles -> userrole. Left op 22 in place since the operation is reachable, just via a different line than shown; confidence is medium because of this call-site mismatch.",
+ "chash": "91efae5991fc",
+ "batch": "apache_roller-0010",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:50:25"
+}

@@ -1,0 +1,20 @@
+{
+ "key": "e2010b7cc7a1",
+ "verdict": "corrected",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: CommandLineRunner InitData.run calls InsidePaymentServiceImpl.createAccount (own commits: findByUserId then, if empty, save) and InsidePaymentServiceImpl.initPayment (own commit: findById) at startup.",
+ "kind": "implicit",
+ "subkind": "startup/single-write",
+ "ops_remove": [
+  {
+   "n": 4,
+   "note": "PaymentRepository.findById returns Optional<Payment> (PaymentRepository.java:21), which Spring Data never returns as a null reference, so `paymentTemp == null` at InsidePaymentServiceImpl.java:362(:73 in this draft) is always false; the else branch (log only) always runs and paymentRepository.save at :364(:74) is unreachable."
+  }
+ ],
+ "notes": "Only the createAccount save (op 2) is a real, conditional write; the second write is dead code due to the Optional/null bug, so the shape is single-write, not multi-write.",
+ "chash": "67e606b8e0d5",
+ "batch": "FudanSELab_train-ticket-0002",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:21:45"
+}

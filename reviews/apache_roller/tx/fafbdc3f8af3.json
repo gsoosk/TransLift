@@ -1,0 +1,18 @@
+{
+ "key": "fafbdc3f8af3",
+ "verdict": "corrected",
+ "confidence": "medium",
+ "depth": "full",
+ "boundary": "EntryCollection.postEntry (EntryCollection.java:71-116), reached from RollerAtomServlet.service: the lazy transaction's single unit is everything mgr.saveWeblogEntry(rollerEntry) does (JPAWeblogEntryManagerImpl.java:182-258, called at :95), committed once by roller.flush() at :96. copyToRollerEntry (:94, called before saveWeblogEntry) runs its WeblogCategory lookup (op 1) via getEntityManager(false) before the unit even starts, so it is outside the boundary. The addEntryReIndexOperation call (:100, the 'async calls' effect) and the final getWeblogEntry reload (:103) both run after the commit.",
+ "ops_remove": [
+  {
+   "n": 1,
+   "note": "getWeblogCategoryByName (JPAWeblogEntryManagerImpl.java:745, via EntryCollection.copyToRollerEntry at :400) runs at root line 94, before mgr.saveWeblogEntry() is even called at :95; it auto-commits outside this unit (app fact in calibration.md)."
+  }
+ ],
+ "notes": "Op 13 (RuntimeConfigProperty / roller_properties, via PingConfig.getSuspendPingProcessing->WebloggerRuntimeConfig.getProperty->JPAPropertiesManagerImpl.getProperty, JPAPropertiesManagerImpl.java:97-99) is a real read reached from saveWeblogEntry's queueApplicableAutoPings call (:256, inside entry.isPublished()), confirming the table; its 'loop' flag looks spurious for this root (the call is not inside any loop on this path) but is left as-is given uncertainty about cross-path merging.",
+ "chash": "bda7695262af",
+ "batch": "apache_roller-0009",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:54:35"
+}

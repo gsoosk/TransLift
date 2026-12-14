@@ -1,0 +1,11 @@
+{
+ "key": "35f8528f575e",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: OrderOtherController.modifyOrder calls OrderOtherServiceImpl.modifyOrder, which does a findById (own commit) then, if present, a save (own commit).",
+ "chash": "dc09c9136c1e",
+ "batch": "FudanSELab_train-ticket-0002",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:22:37"
+}

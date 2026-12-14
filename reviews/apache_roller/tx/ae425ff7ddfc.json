@@ -1,0 +1,11 @@
+{
+ "key": "ae425ff7ddfc",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "MediaFileView.createNewDirectory: createMediaFileDirectory is a plain manager method (no internal flush), so its only database effect, saveWeblog's store(weblog) (JPAPersistenceStrategy.java:175, called at JPAMediaFileManagerImpl.java:183), begins the unit; it commits at MediaFileView.java:46 (Weblogger.flush()). The preceding hasMediaFileDirectory check (:40-41) is an in-memory lookup on the already-loaded Weblog, not a database call.",
+ "chash": "603d19335637",
+ "batch": "apache_roller-0007",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

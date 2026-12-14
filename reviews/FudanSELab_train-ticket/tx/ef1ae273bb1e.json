@@ -1,0 +1,11 @@
+{
+ "key": "ef1ae273bb1e",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: StationController.create (web) calls StationServiceImpl.create; findByName and save each commit separately, no enclosing @Transactional.",
+ "chash": "02585aff1436",
+ "batch": "FudanSELab_train-ticket-0003",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:22:45"
+}

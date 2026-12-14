@@ -1,0 +1,46 @@
+{
+ "key": "c6d4c7cfebe9",
+ "verdict": "corrected",
+ "confidence": "medium",
+ "depth": "full",
+ "boundary": "ThemeEdit.save has two mutually exclusive branches, each its own JPAPersistenceStrategy region. Custom-theme branch (ThemeEdit.java:124-142): if importTheme, it first calls ThemeManagerImpl.importTheme (ThemeEdit.java:140), an already-catalogued, separately-committing nested region (3e038428fbf9, batch apache_roller-0002) with several of its own internal flush() points (ThemeManagerImpl.java:259,286,320,470,522); then, regardless, it sets weblog.setEditorTheme(CUSTOM) and calls saveWeblog(weblog) (ThemeEdit.java:155) and commits at WebloggerFactory.getWeblogger().flush() (ThemeEdit.java:156) — its own, separate unit with one write. Shared-theme branch: getTemplateByAction (ThemeEdit.java:192, JPAWeblogManagerImpl.java:604) is an auto-commit read before any write; the unit begins lazily at mgr.removeTemplate(stylesheet)'s em.remove() (ThemeEdit.java:197, JPAPersistenceStrategy.java:199, only when an old stylesheet override exists) or otherwise at saveWeblog(weblog)'s em.persist() (JPAPersistenceStrategy.java:175), and commits at flush() (ThemeEdit.java:210).",
+ "ops_remove": [
+  {
+   "n": 2,
+   "note": "getSingleResult at JPAWeblogManagerImpl.java:630 (getTemplateByName) is reached only inside ThemeManagerImpl.importTheme's per-template loop (ThemeManagerImpl.java:223), the already-catalogued nested region 3e038428fbf9, not directly from ThemeEdit.save"
+  },
+  {
+   "n": 3,
+   "note": "getSingleResult at JPAMediaFileManagerImpl.java:442 (getMediaFileDirectoryByName) is reached only inside importTheme's resource loop (ThemeManagerImpl.java:299/327), same nested region"
+  },
+  {
+   "n": 4,
+   "note": "getSingleResult at JPAMediaFileManagerImpl.java:494 (getMediaFileByOriginalPath) is reached only inside importTheme's resource loop (ThemeManagerImpl.java:335), same nested region"
+  },
+  {
+   "n": 7,
+   "note": "persist WeblogTemplate at JPAPersistenceStrategy.java:175 via wmgr.saveTemplate(template) is reached only inside importTheme (ThemeManagerImpl.java:223), same nested region, which also commits it with its own flush() before ThemeEdit.save's own flush runs"
+  },
+  {
+   "n": 8,
+   "note": "persist CustomTemplateRendition is reached only via importTheme's saveTemplateRendition call (ThemeManagerImpl.java:245), same nested region"
+  },
+  {
+   "n": 9,
+   "note": "remove MediaFile is reached only via importTheme's fileMgr.removeMediaFile(weblog, oldmf) (ThemeManagerImpl.java:338), same nested region"
+  },
+  {
+   "n": 10,
+   "note": "refresh MediaFileDirectory runs after a flush inside importTheme's nested removeMediaFile/createThemeMediaFile/updateThumbnail calls, outside any unit and unreachable from ThemeEdit.save's own code"
+  },
+  {
+   "n": 11,
+   "note": "persist MediaFile is reached only via importTheme's createThemeMediaFile/updateThumbnail calls (ThemeManagerImpl.java:467,547), same nested region, committed by its own flush()"
+  }
+ ],
+ "notes": "Ops 1 (getTemplateByAction), 5 (persist Weblog) and 6 (remove WeblogTemplate) are kept because ThemeEdit.save also reaches them directly (shared-theme branch at :192/:197, and saveWeblog in both branches at :155/:208), even though the same call sites are also reached from the nested importTheme region; this is the region-in-region nesting pattern already reported in reviews/notes/apache_roller-0001.md, now one level deeper (ThemeEdit.save -> importTheme -> its own per-resource flushes). Tables read reduce to weblog_custom_template; tables written reduce to weblog and weblog_custom_template.",
+ "chash": "51f40f3a2fee",
+ "batch": "apache_roller-0008",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:54"
+}

@@ -1,0 +1,11 @@
+{
+ "key": "64015b51dd1e",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: InitData.run (CommandLineRunner, InitData.java:18) calls ConfigServiceImpl.create, which reads config via findByName (ConfigServiceImpl.java:31, own commit) then conditionally saves the seed Config (ConfigServiceImpl.java:37, own commit).",
+ "chash": "c4f7a0e5646d",
+ "batch": "FudanSELab_train-ticket-0001",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:21:45"
+}

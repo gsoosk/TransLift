@@ -1,0 +1,11 @@
+{
+ "key": "437b3698fb85",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: PriceController.update (web) calls PriceServiceImpl.updatePriceConfig; findById and save each commit separately, no enclosing @Transactional.",
+ "chash": "e7d478f5a20e",
+ "batch": "FudanSELab_train-ticket-0003",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:21:45"
+}

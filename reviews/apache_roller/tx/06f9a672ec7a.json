@@ -1,0 +1,20 @@
+{
+ "key": "06f9a672ec7a",
+ "verdict": "corrected",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "Lazy JPA transaction around JPAUserManagerImpl.saveUser, called from Register.java:325 (strategy.store, getEntityManager(true)); commits at Register.java:326 (WebloggerFactory.getWeblogger().flush()). The getUserByActivationCode lookup (Register.java:319) runs beforehand with no transaction open and auto-commits separately, outside this unit; the extractor correctly left it off this draft's table.",
+ "ops_fix": [
+  {
+   "n": 1,
+   "flags_add": [
+    "dirty-check"
+   ],
+   "note": "user was loaded by getUserByActivationCode on the same thread-local EntityManager (Register.java:319), so it is already managed when strategy.store runs (JPAPersistenceStrategy.java:171-178): em.contains(obj) is true and persist() never executes. The UPDATE of roller_user is written by dirty checking user.setEnabled(true)/setActivationCode(null) (Register.java:322-323) when flush()/commit() runs."
+  }
+ ],
+ "chash": "6b8a02823ccb",
+ "batch": "apache_roller-0005",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

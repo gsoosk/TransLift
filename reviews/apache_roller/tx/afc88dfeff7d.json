@@ -1,0 +1,12 @@
+{
+ "key": "afc88dfeff7d",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: UISecurityInterceptor.doIntercept (UISecurityInterceptor.java:41-132) is a Struts2 interceptor in the 'rollerStack' applied to every action; all reads (role/permission/weblog lookups via JPAUserManagerImpl.checkPermission and getWeblogPermission) auto-commit individually with no surrounding tx.",
+ "notes": "checkPermission (JPAUserManagerImpl.java:354-380) is called from two sites here: line ~74 with a GlobalPermission (its 'instanceof WeblogPermission' branch is dead there, calibration's known quirk) and line ~105 with a genuine WeblogPermission (actionWeblog, requiredWeblogPermissionActions), where the branch is live; op 2 (getWeblogPermission, roller_permission) is reached via the second, real call site, so it is kept as-is.",
+ "chash": "fbb7defbc96d",
+ "batch": "apache_roller-0009",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

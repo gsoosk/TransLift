@@ -1,0 +1,11 @@
+{
+ "key": "7fb9e263f2bb",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: ContactsController.createNewContacts (ContactsController.java:41) calls ContactsServiceImpl.create, which reads contacts via findByAccountIdAndDocumentTypeAndDocumentType (ContactsServiceImpl.java:63, own commit) then conditionally saves contacts (:69, own commit).",
+ "chash": "51b6b3aa1bc3",
+ "batch": "FudanSELab_train-ticket-0001",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:22:42"
+}

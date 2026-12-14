@@ -1,0 +1,11 @@
+{
+ "key": "258011a629ec",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: ContactsController.modifyContacts (ContactsController.java:65) calls ContactsServiceImpl.modify, which reads contacts via findContactsById -> findById (ContactsServiceImpl.java:32, own commit) then conditionally saves contacts (:102, own commit).",
+ "chash": "d8dd6da92dac",
+ "batch": "FudanSELab_train-ticket-0001",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:22:42"
+}

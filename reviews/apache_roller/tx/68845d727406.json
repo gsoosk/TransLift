@@ -1,0 +1,18 @@
+{
+ "key": "68845d727406",
+ "verdict": "corrected",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "JPAPersistenceStrategy region in MembersInvite.save: the existingPerm lookup inside grantWeblogPermissionPending (JPAUserManagerImpl.java:444) runs on an auto-commit EM before the unit begins. The unit begins lazily at em.persist(perm) (JPAPersistenceStrategy.java:175, called from JPAUserManagerImpl.java:455) and commits at WebloggerFactory.getWeblogger().flush() (MembersInvite.java:127).",
+ "ops_remove": [
+  {
+   "n": 1,
+   "note": "getSingleResult at JPAUserManagerImpl.java:444 runs via getNamedQuery's getEntityManager(false), before the single write in this call opens the lazily-begun transaction"
+  }
+ ],
+ "notes": "Tables read reduce to none.",
+ "chash": "0ab0ecc74f1f",
+ "batch": "apache_roller-0008",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

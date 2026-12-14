@@ -1,0 +1,11 @@
+{
+ "key": "452dffbb3428",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: EntryAddWithMediaFile.execute (EntryAddWithMediaFile.java:59) is a Struts2 action entry point with no enclosing tx; the loop over selectedImages looks up each MediaFile (op 1) and, when building an absolute permalink, reads a runtime property for the absolute context URL (op 2, conditional on weblog.absoluteurl.<handle> being unset). Both go through getEntityManager(false), auto-committing on their own; no write happens anywhere on this path.",
+ "chash": "68e4f13cce1f",
+ "batch": "apache_roller-0006",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:51:22"
+}

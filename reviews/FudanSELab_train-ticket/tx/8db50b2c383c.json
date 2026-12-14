@@ -1,0 +1,11 @@
+{
+ "key": "8db50b2c383c",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: AssuranceController.createNewAssurance (AssuranceController.java:71) calls AssuranceServiceImpl.create, which reads assurance via findByOrderId (AssuranceServiceImpl.java:54, Spring Data, own commit) then conditionally saves a new Assurance (AssuranceServiceImpl.java:64, own commit); each statement commits separately.",
+ "chash": "cbbc0c9ae98a",
+ "batch": "FudanSELab_train-ticket-0001",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:21:45"
+}

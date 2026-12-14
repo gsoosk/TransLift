@@ -1,0 +1,11 @@
+{
+ "key": "354e12bddb98",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: InitData.run (CommandLineRunner startup) calls TrainServiceImpl.create six times; each call is a separate implicit unit (Spring Data findByName then conditional save). This record covers one such call's read-then-write on train_type.",
+ "chash": "1cb83a4e369c",
+ "batch": "FudanSELab_train-ticket-0004",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:21:22"
+}

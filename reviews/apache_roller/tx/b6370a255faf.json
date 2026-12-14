@@ -1,0 +1,11 @@
+{
+ "key": "b6370a255faf",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "JPAPersistenceStrategy region in StylesheetEdit.revert: begins lazily at the first write (saveTemplateRendition's store(), StylesheetEdit.java:272, JPAPersistenceStrategy.java:175) and commits at WebloggerFactory.getWeblogger().flush() (StylesheetEdit.java:286); nothing runs before the first write, and the cache invalidation (:289) runs after the commit.",
+ "chash": "6426e129d780",
+ "batch": "apache_roller-0008",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

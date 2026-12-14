@@ -1,0 +1,11 @@
+{
+ "key": "9e499c2883ac",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: OrderOtherController.createNewOrder calls OrderOtherServiceImpl.create, which does a findByAccountId (own commit) then, if the order is not already present, a save (own commit).",
+ "chash": "afbc85411188",
+ "batch": "FudanSELab_train-ticket-0002",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:22:37"
+}

@@ -1,0 +1,11 @@
+{
+ "key": "871896b80451",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: Pings.execute calls buildIsEnabledMap, which runs a single auto-commit read (getAutoPingsByWebsite, JPAAutoPingManagerImpl.java:115) via getEntityManager(false).",
+ "chash": "af351ce480be",
+ "batch": "apache_roller-0008",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

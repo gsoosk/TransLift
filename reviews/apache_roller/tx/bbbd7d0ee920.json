@@ -1,0 +1,18 @@
+{
+ "key": "bbbd7d0ee920",
+ "verdict": "corrected",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: FrontpageSetup.save (web) calls the explicit region FrontpageSettings.applyInitial (commits on its own, FrontpageSettings.java:84); when that returns false it runs Setup.loadSetupModel's 8 reads, each auto-committing on its own since no write opens a unit of work here.",
+ "ops_remove": [
+  {
+   "n": 6,
+   "note": "getWeblogPermission (roller_permission) runs only inside JPAUserManagerImpl.checkPermission's `if (perm instanceof WeblogPermission)` branch (JPAUserManagerImpl.java:362). The only caller on this path is UIAction.isUserIsAdmin (UIAction.java:151), which always passes `new GlobalPermission(Collections.singletonList(GlobalPermission.ADMIN))` (UIAction.java:148) — a GlobalPermission, never a WeblogPermission — so the branch is always false and this read never runs. Same dead-branch pattern already reported in reviews/notes/apache_roller-0004.md."
+  }
+ ],
+ "notes": "Shape read-then-write is correct per docs/transaction-kinds.md:51: the 8 own reads overlap roller_properties with the write made by the called explicit transaction applyInitial (250ee4ce4855).",
+ "chash": "2565a1b77926",
+ "batch": "apache_roller-0005",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

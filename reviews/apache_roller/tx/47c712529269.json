@@ -1,0 +1,11 @@
+{
+ "key": "47c712529269",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "JPAPersistenceStrategy region in Pings.enable: begins lazily at em.persist(autoPing) (JPAPersistenceStrategy.java:175, called from JPAAutoPingManagerImpl.saveAutoPing at :68) and commits at WebloggerFactory.getWeblogger().flush() (Pings.java:125); nothing runs before the write.",
+ "chash": "12da9e3f46fc",
+ "batch": "apache_roller-0008",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

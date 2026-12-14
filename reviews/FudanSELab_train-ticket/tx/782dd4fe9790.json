@@ -1,0 +1,11 @@
+{
+ "key": "782dd4fe9790",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: OrderController.deleteOrder (web) calls OrderServiceImpl.deleteOrder; findById and deleteById each commit separately, no enclosing @Transactional.",
+ "chash": "646f45f324fb",
+ "batch": "FudanSELab_train-ticket-0003",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:21:45"
+}

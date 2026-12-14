@@ -1,0 +1,11 @@
+{
+ "key": "91e5ec32ea06",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: RouteController.createAndModifyRoute (web) calls RouteServiceImpl.createAndModify; findById and save (cascading route_distances/route_stations, both explicitly set at RouteServiceImpl.java:69-70 before save) each commit separately, no enclosing @Transactional.",
+ "chash": "2a2eb0a36344",
+ "batch": "FudanSELab_train-ticket-0003",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:21:45"
+}

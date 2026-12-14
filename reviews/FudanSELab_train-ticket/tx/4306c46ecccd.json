@@ -1,0 +1,11 @@
+{
+ "key": "4306c46ecccd",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: InitData.run (CommandLineRunner, InitData.java:23) calls ConsignPriceServiceImpl.createAndModifyPrice, which reads consign_price twice via findByIndex (:64, :65) then saves consign_price (:75, own commit).",
+ "chash": "4cfa75307687",
+ "batch": "FudanSELab_train-ticket-0001",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:21:45"
+}

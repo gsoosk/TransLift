@@ -1,0 +1,11 @@
+{
+ "key": "56854ad81c9c",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: Register.execute (web) runs two plain reads (getBooleanProperty -> roller_properties, getUserCount -> roller_user), each auto-committing on its own.",
+ "chash": "a2263596409c",
+ "batch": "apache_roller-0005",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

@@ -1,0 +1,11 @@
+{
+ "key": "0d61dfead50b",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: CommandLineRunner InitData.run calls OrderServiceImpl.initOrder three times (same call site, deduplicated); each findById/save pair in initOrder commits separately, nothing encloses it.",
+ "chash": "4e25ba9996e4",
+ "batch": "FudanSELab_train-ticket-0003",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:21:45"
+}

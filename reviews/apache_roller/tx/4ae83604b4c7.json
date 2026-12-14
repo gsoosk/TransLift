@@ -1,0 +1,46 @@
+{
+ "key": "4ae83604b4c7",
+ "verdict": "corrected",
+ "confidence": "medium",
+ "depth": "full",
+ "boundary": "MediaFileEdit.save's own body (outside any nested region) runs getMediaFile (op1, a read that precedes any write and so auto-commits outside any unit) and then bean.copyTo, whose tag sync can remove an existing tag (op9, removeMediaFileTag, JPAMediaFileManagerImpl.java:949, called via MediaFile.updateTags at MediaFileBean.copyTo:109 -> MediaFileEdit.save:131) -- that is the one operation genuinely attributable to this root. Everything else runs inside separately catalogued nested regions reached from here: manager.updateMediaFile (either the 2-arg overload JPAMediaFileManagerImpl.java:297, key 5dffd0373008, or the 3-arg overload :314, key 2ae9a3b744c7, which itself nests updateThumbnail, key 1072bc347f3d, for image files) at MediaFileEdit.save:61/64, and doMoveSelected (key fe71cb16a4eb, itself nesting moveMediaFile/moveMediaFiles, key d3ab450cd6ac) at MediaFileEdit.save:73; each commits with its own internal flush() before returning here, so this root's walk should not have continued through their bodies. Op9's write, if it runs, is swept into whichever nested region's internal flush commits first (updateMediaFile's, JPAMediaFileManagerImpl.java:375 or :485), not by save()'s own flush() at MediaFileEdit.java:76, which by then typically finds nothing left of its own to commit.",
+ "ops_remove": [
+  {
+   "n": 1,
+   "note": "getMediaFile (JPAMediaFileManagerImpl.java:349-369, called at MediaFileEdit.save:130) runs before any write of this root's own (the first is op9, at save:131), so it auto-commits outside the unit."
+  },
+  {
+   "n": 2,
+   "note": "persist(MediaFile) (JPAPersistenceStrategy.java:175) runs inside manager.updateMediaFile, a separately catalogued programmatic region (key 5dffd0373008 or 2ae9a3b744c7 depending on branch); the walk from MediaFileEdit.save does not stop at that nested root."
+  },
+  {
+   "n": 3,
+   "note": "refresh(MediaFileDirectory) (JPAPersistenceStrategy.java:123) runs inside updateMediaFile right after its own internal flush() (JPAMediaFileManagerImpl.java:375/485), the app's flush()-then-refresh() dead-read pattern, and belongs to the nested region in any case."
+  },
+  {
+   "n": 4,
+   "note": "getSingleResult(MediaFileDirectory) (JPAMediaFileManagerImpl.java:388) runs inside doMoveSelected (called from save:73), itself a separately catalogued region (key fe71cb16a4eb); it does not belong to this root's own body."
+  },
+  {
+   "n": 5,
+   "note": "persist(Weblog) via saveWeblog (JPAPersistenceStrategy.java:175) runs inside updateMediaFile after its own internal flush(); belongs to that nested region's unit, not this root's."
+  },
+  {
+   "n": 6,
+   "note": "find(RuntimeConfigProperty) (JPAPersistenceStrategy.java:223) runs inside updateMediaFile's canSave check (JPAMediaFileManagerImpl.java:385), inside the nested region."
+  },
+  {
+   "n": 7,
+   "note": "persist(MediaFileDirectory) (JPAPersistenceStrategy.java:175) runs inside moveMediaFiles, reached via doMoveSelected -> moveMediaFile, two levels of nested catalogued regions (fe71cb16a4eb, d3ab450cd6ac) below this root."
+  },
+  {
+   "n": 8,
+   "note": "refresh (unknown table) (JPAPersistenceStrategy.java:123) runs inside moveMediaFiles right after its own internal flush(), the same dead-read pattern, inside the doubly-nested region."
+  }
+ ],
+ "notes": "This is the same region-in-region nesting problem calibration already flags, but three levels deep here (save -> updateMediaFile -> updateThumbnail, and save -> doMoveSelected -> moveMediaFile -> moveMediaFiles); every operation except the direct tag-removal call (op9) belongs to one of those nested, separately catalogued regions.",
+ "chash": "22cf0a1f7f36",
+ "batch": "apache_roller-0007",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

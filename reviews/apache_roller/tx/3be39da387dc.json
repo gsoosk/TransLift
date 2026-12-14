@@ -1,0 +1,25 @@
+{
+ "key": "3be39da387dc",
+ "verdict": "corrected",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "EntryRemove.remove calls WeblogEntryManager.removeWeblogEntry, whose first database access is the read getComments (JPAWeblogEntryManagerImpl.java:683, called at :266); the JPA transaction has not begun yet (JPAPersistenceStrategy.getEntityManager(true) is only called by the writes), so that read auto-commits before the unit starts. The unit really begins at the first strategy.remove(comment) write (JPAWeblogEntryManagerImpl.java:173/JPAPersistenceStrategy.java:199) and commits at Weblogger.flush() (EntryRemove.java:68).",
+ "ops_remove": [
+  {
+   "n": 1,
+   "note": "getComments (JPAWeblogEntryManagerImpl.java:683, called at removeWeblogEntry:266) runs before the first write (strategy.remove at :268/173), so it uses getEntityManager(false) and auto-commits outside this unit's boundary per app calibration."
+  }
+ ],
+ "ops_fix": [
+  {
+   "n": 7,
+   "entity": "WeblogEntryTagAggregate",
+   "note": "the named update deletes FROM WeblogEntryTagAggregate (see SQL block, WeblogEntryTagAggregate.removeByTotalLessEqual), not Weblog; table roller_weblogentrytagagg is already correct."
+  }
+ ],
+ "notes": "",
+ "chash": "35f1a7e70c50",
+ "batch": "apache_roller-0007",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

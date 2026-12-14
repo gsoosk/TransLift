@@ -1,0 +1,11 @@
+{
+ "key": "93ac12257e61",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "Maintenance.flushCache at Maintenance.java:74: the unit begins at the only write, strategy.store(weblog) via saveWeblog (JPAPersistenceStrategy.java:175, called at :82), and commits at Maintenance.java:38 (Weblogger.flush()). Nothing runs outside it; the cache invalidation after the flush is not a database operation.",
+ "chash": "c3d55e2608a0",
+ "batch": "apache_roller-0007",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

@@ -1,0 +1,21 @@
+{
+ "key": "546b5063049e",
+ "verdict": "corrected",
+ "confidence": "medium",
+ "depth": "full",
+ "boundary": "Lazy JPA transaction around JPAUserManagerImpl.saveUser, called from Profile.java:124 (strategy.store, getEntityManager(true)); commits at Profile.java:125 (WebloggerFactory.getWeblogger().flush()).",
+ "ops_fix": [
+  {
+   "n": 1,
+   "flags_add": [
+    "dirty-check"
+   ],
+   "note": "existingUser = getAuthenticatedUser() (Profile.java:76) returns the UIAction field set earlier in this same HTTP request/thread, loaded through the same thread-local EntityManager (PersistenceSessionFilter, per reviews/apache_roller/calibration.md), so it is already managed when strategy.store (JPAPersistenceStrategy.java:171-178) runs: em.contains(obj) is true and persist() never executes. The UPDATE of roller_user is written by dirty checking the setters applied earlier in save() (copyTo, setOpenIdUrl, resetPassword) when flush()/commit() runs."
+  }
+ ],
+ "notes": "Could not trace the exact point in the request lifecycle where authenticatedUser is first loaded/attached (likely a Struts2 interceptor or security filter, outside this draft's call graph), so confidence is medium on whether it is always managed on this EntityManager; the dirty-check conclusion rests on the app-wide single-thread-local-EM fact in calibration.md rather than a line-by-line trace back to the load.",
+ "chash": "c2016d7910f3",
+ "batch": "apache_roller-0005",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

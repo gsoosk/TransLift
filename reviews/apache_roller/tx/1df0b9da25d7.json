@@ -1,0 +1,27 @@
+{
+ "key": "1df0b9da25d7",
+ "verdict": "corrected",
+ "confidence": "medium",
+ "depth": "full",
+ "boundary": "Lazy JPA transaction: JPABookmarkManagerImpl.saveBookmark first checks existence via getBookmark (JPABookmarkManagerImpl.java:71, a plain query that auto-commits on its own before the lazy begin), then the unit begins at strategy.store(bookmark) (JPABookmarkManagerImpl.java:73 -> JPAPersistenceStrategy.java:171-178) and continues through JPAWeblogManagerImpl.saveWeblog's strategy.store(weblog) (JPABookmarkManagerImpl.java:76), committing at BookmarkEdit.java:106 (WebloggerFactory.getWeblogger().flush()).",
+ "ops_remove": [
+  {
+   "n": 2,
+   "note": "getBookmark(bookmark.getId()) (JPABookmarkManagerImpl.java:71) is called before strategy.store, the unit's actual first write; a plain query (getEntityManager(false)) that auto-commits on its own before the lazy begin."
+  }
+ ],
+ "ops_fix": [
+  {
+   "n": 3,
+   "flags_add": [
+    "dirty-check"
+   ],
+   "note": "bookmark.getWebsite() is the Weblog loaded earlier in the same request (via getActionWeblog()/myPrepare, same thread-local EntityManager), so it is already managed when JPAWeblogManagerImpl.saveWeblog calls strategy.store (JPAWeblogManagerImpl.java:103-107): persist() is a no-op. The UPDATE of weblog is written by dirty checking weblog.setLastModified(...) (JPAWeblogManagerImpl.java:105) at commit."
+  }
+ ],
+ "notes": "Op1 (bookmark persist) is genuinely a new row only when BookmarkEdit.myPrepare created a fresh WeblogBookmark (BookmarkEdit.java:65); when editing an existing bookmark, myPrepare loads it with bmgr.getBookmark (BookmarkEdit.java:79) on the same EntityManager, so it is already managed and this op is really a dirty-check UPDATE too, same as op3. Left op1's flags as-is since the create path is a genuine insert and the two paths share one row in the table; confidence medium because myPrepare runs outside this draft's call graph (not something the extractor walks from this root) so the managed/new split rests on reading BookmarkEdit.java separately rather than on a traced call path.",
+ "chash": "b3af427408a9",
+ "batch": "apache_roller-0005",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

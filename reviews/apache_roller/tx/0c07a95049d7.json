@@ -1,0 +1,11 @@
+{
+ "key": "0c07a95049d7",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: UIActionInterceptor.doIntercept (UIActionInterceptor.java:44-90) is a Struts2 interceptor in the 'rollerStack' applied to every action (struts.xml); its own JPA reads (weblog lookup, session user lookup/cache-fill) each auto-commit via getEntityManager(false)/(true) with no surrounding tx. It conditionally calls BasicUserAutoProvision.execute (RollerSession.java:122, inside RollerSession.getRollerSession), a separate explicit programmatic-region (key 8549d410df60) that commits its own writes to roller_user/userrole before returning.",
+ "chash": "4b6804462021",
+ "batch": "apache_roller-0009",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

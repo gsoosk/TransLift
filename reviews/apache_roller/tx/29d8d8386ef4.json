@@ -1,0 +1,27 @@
+{
+ "key": "29d8d8386ef4",
+ "verdict": "corrected",
+ "confidence": "medium",
+ "depth": "full",
+ "boundary": "JPAMediaFileManagerImpl.createMediaFile (newMediaObject.java:69) is itself a separately catalogued programmatic-region (key 6e64f7049df5): it persists MediaFile and commits with its own roller.flush() at JPAMediaFileManagerImpl.java:106 before this root's walk continues past it. This root's own unit begins after that commit, at the refresh() call (JPAMediaFileManagerImpl.java:107/217, lazily reopening the EntityManager transaction) and ends at newMediaObject's own roller.flush() (MetaWeblogAPIHandler.java:75), which commits it -- in the non-image-file path. validate()/validateUser/validateWeblog (BaseAPIHandler.java:113-125, reads roller_user and weblog) run before createMediaFile is even called, so before any write, and auto-commit outside the unit; the extractor does not list them as operations.",
+ "ops_remove": [
+  {
+   "n": 1,
+   "note": "persist MediaFile (JPAPersistenceStrategy:175, reached via createMediaFile.java:213) belongs to the nested region JPAMediaFileManagerImpl.createMediaFile (key 6e64f7049df5), which has and commits with its own roller.flush() at JPAMediaFileManagerImpl.java:106 before the code this root walks into next; the walk here does not stop at that nested region root, so the op was listed here too. Remove it to avoid double-counting; it is already catalogued under 6e64f7049df5."
+  }
+ ],
+ "ops_fix": [
+  {
+   "n": 3,
+   "flags_add": [
+    "dirty-check"
+   ],
+   "note": "JPAWeblogManagerImpl.saveWeblog (JPAWeblogManagerImpl.java:103-107, reached via createMediaFile.java:220) calls strategy.store(weblog) on the already-managed Weblog (loaded by validateWeblog->getWeblogByHandle); strategy.store (JPAPersistenceStrategy.java:171-178) skips em.persist() since em.contains(obj) is true, so the weblog row is updated via dirty checking of setLastModified, not a fresh persist."
+  }
+ ],
+ "notes": "Op 2 (refresh roller_mediafiledir, JPAPersistenceStrategy:123) and op 3 (weblog write) both run after createMediaFile's own flush (JPAMediaFileManagerImpl.java:106); they are kept here because when mediaFile.isImageFile() is false, newMediaObject's own roller.flush() (MetaWeblogAPIHandler.java:75) is what commits them. However, the same call sites are reached by the same statement (collapsed per the extractor's one-op-per-site rule) when mediaFile.isImageFile() is true: in that path JPAMediaFileManagerImpl.updateThumbnail (its own catalogued region, key 1072bc347f3d) runs the same strategy.store/strategy.refresh calls and commits them with its own flush() before control returns here, so ops 2 and 3 can be the same committed unit as that other region's ops rather than this root's own commit. I could not resolve which path is actually exercised without runtime data, hence medium confidence; a reader reconciling corpus duplicates should be aware ops 2/3 may double-count against 1072bc347f3d.",
+ "chash": "3d9ba25d20c6",
+ "batch": "apache_roller-0011",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:57:27"
+}

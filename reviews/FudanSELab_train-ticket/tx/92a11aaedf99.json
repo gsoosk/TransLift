@@ -1,0 +1,11 @@
+{
+ "key": "92a11aaedf99",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: FoodController.updateFoodOrder calls FoodServiceImpl.updateFoodOrder, which does a findById (own commit) then, if found, a save (own commit).",
+ "chash": "fa35362fbade",
+ "batch": "FudanSELab_train-ticket-0002",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:21:45"
+}

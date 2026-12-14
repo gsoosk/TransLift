@@ -1,0 +1,11 @@
+{
+ "key": "1c0391dd0aa7",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: EntryEdit.firstSave (EntryEdit.java:627) is a Struts2 action entry point with no enclosing tx; it delegates to EntryEdit.execute, whose \"entryEdit\" branch's copyFrom reads the entry's comment count (op 1, via WeblogEntry.getComments) through getEntityManager(false), auto-committing on its own. No write happens anywhere on this path.",
+ "chash": "f87dff2434bc",
+ "batch": "apache_roller-0006",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:51:22"
+}

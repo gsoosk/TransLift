@@ -1,0 +1,12 @@
+{
+ "key": "e8268b6f814a",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "MediaFileBase.doDeleteSelected loops over selected file ids, reading each (op1) then conditionally removing it (op2/op3/op4, via removeMediaFile, which is not itself a separately flushing region) before an unconditional saveWeblog and the commit at MediaFileBase.java:53 (Weblogger.flush()). Only the very first iteration's read (op1) can run before any write has opened the transaction; from the second matching file onward the same read runs inside the transaction already opened by the previous iteration's remove. Op1 is kept because it can genuinely run inside the transaction depending on loop position.",
+ "notes": "Op1's position relative to the lazy transaction begin depends on loop iteration (first vs. later matching file), so it is not uniformly inside or outside the unit; left in place rather than removed since it can run mid-transaction.",
+ "chash": "5069b15d1ace",
+ "batch": "apache_roller-0007",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

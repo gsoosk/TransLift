@@ -1,0 +1,11 @@
+{
+ "key": "e75ec4ab39aa",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: UserController.registerUser (web) calls UserServiceImpl.saveUser, which reads user by findByUserName, then (if absent) calls the auth service over HTTP and saves user; each DB statement auto-commits separately, the HTTP call is an effect, not part of a DB transaction.",
+ "chash": "2e38b8deba50",
+ "batch": "FudanSELab_train-ticket-0004",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:21:22"
+}

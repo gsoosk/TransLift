@@ -1,0 +1,11 @@
+{
+ "key": "41e2fdcc049a",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: RabbitListener RabbitReceive.process sends the email (sync, best-effort inside try/catch) then saves the NotifyInfo, which auto-commits on its own; nothing is rolled back if the save fails after the email is already sent.",
+ "chash": "f0efa81ba6f4",
+ "batch": "FudanSELab_train-ticket-0002",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:22:37"
+}

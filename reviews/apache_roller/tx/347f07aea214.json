@@ -1,0 +1,26 @@
+{
+ "key": "347f07aea214",
+ "verdict": "corrected",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "CategoryCollection.postEntry (CategoryCollection.java:102-122), reached from RollerAtomServlet.service: the lazy transaction really begins at JPAWeblogManagerImpl.saveWeblog's strategy.store(weblog) inside saveWeblogCategory (JPAWeblogEntryManagerImpl.java:93-103, called at :115), not at method entry. roller.flush() at :118 (CategoryCollection.java) commits. All reads in the draft run through getEntityManager(false) before that first write and auto-commit outside the unit: the weblog lookup in requireWeblog (CategoryCollection.java:103 -> CollectionSupport.requireWeblog -> JPAWeblogManagerImpl.getWeblogByHandle cache-hit path, op 5), and the two existence checks at the top of saveWeblogCategory (getWeblogCategory at :95, op 2; isDuplicateWeblogCategoryName at :96, op 3).",
+ "ops_remove": [
+  {
+   "n": 2,
+   "note": "getWeblogCategory(cat.getId()) (JPAWeblogEntryManagerImpl.java:95) runs via JPAPersistenceStrategy.load->getEntityManager(false), before saveWeblog's strategy.store(weblog) at :67 opens the lazy transaction; auto-commits outside the unit (app fact: calibration.md)."
+  },
+  {
+   "n": 3,
+   "note": "isDuplicateWeblogCategoryName (JPAWeblogEntryManagerImpl.java:96) likewise runs via getEntityManager(false) before the first write; auto-commits outside the unit."
+  },
+  {
+   "n": 5,
+   "note": "Weblog read from CollectionSupport.requireWeblog (CategoryCollection.java:103, via JPAWeblogManagerImpl.getWeblogByHandle's cache-hit find) runs before manager().saveWeblogCategory() is even called at :115; it is outside this unit's boundary entirely."
+  }
+ ],
+ "notes": "Op 1 (weblogcategory persist) and op 4 (weblog persist, the true first write) are the only operations genuinely committed by roller.flush() at CategoryCollection.java:118.",
+ "chash": "0ee551c4d3c3",
+ "batch": "apache_roller-0009",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

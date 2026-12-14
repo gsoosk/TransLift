@@ -1,0 +1,27 @@
+{
+ "key": "a8d99a28a1e7",
+ "verdict": "corrected",
+ "confidence": "high",
+ "depth": "full",
+ "subkind": "web/read-then-write",
+ "boundary": "No transaction: Install.execute (web) calls DatabaseInstaller.isUpgradeRequired, which runs raw JDBC statements on its own Connection, each auto-committing.",
+ "ops_add": [
+  {
+   "op": "W",
+   "at": "DatabaseInstaller:116",
+   "call": "setDatabaseVersion",
+   "writes": [
+    "roller_properties"
+   ],
+   "cond": true,
+   "api": "jdbc",
+   "sql": "insert into roller_properties values(?,?)",
+   "note": "When getDatabaseVersion() finds no version row and an empty table (databaseVersion < 0), isUpgradeRequired (DatabaseInstaller.java:101-111) calls setDatabaseVersion(con, version) at :116, which inserts a fresh version row (DatabaseInstaller.java:925-928 via the (Connection,int) overload at :922-934). The extractor's walk captured the two reads in getDatabaseVersion but missed this write entirely."
+  }
+ ],
+ "notes": "The added write overlaps the roller_properties table already read at op1/op2, so the shape changes from read-only to read-then-write; the write only fires on a genuinely fresh, empty database.",
+ "chash": "fafa67176cbe",
+ "batch": "apache_roller-0005",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

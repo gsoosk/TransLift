@@ -1,0 +1,41 @@
+{
+ "key": "09412a316962",
+ "verdict": "corrected",
+ "confidence": "medium",
+ "depth": "full",
+ "boundary": "Weblogger.flush() commit point (editPost:190-ish, 'roller.flush()'); the JPA transaction actually begins lazily inside saveWeblogEntry's call tree at whichever write executes first (JPAPersistenceStrategy.getEntityManager(true), JPAPersistenceStrategy.java:244-246), not at the call to saveWeblogEntry() itself. editPost's own validateUser (BaseAPIHandler.java:160, reads roller_user) and validateEntry->getEntryForWrite (BaseAPIHandler.java:220, reads weblogentry) run before the try block, so before any write, and auto-commit outside the unit; the extractor does not list them as operations at all. Inside saveWeblogEntry, createAnchor's lookup (line 201) also always runs before any write in the method and is outside the unit for the same reason. flushPageCache (editPost, after roller.flush()) runs after the commit and only touches in-memory caches.",
+ "ops_remove": [
+  {
+   "n": 1,
+   "note": "JPAWeblogEntryManagerImpl.createAnchor's getResultList (JPAWeblogEntryManagerImpl.java:591) runs from saveWeblogEntry.java:201, which executes before every write in saveWeblogEntry (store/remove calls at lines 228/242/246/251 ff.); per the app's lazy-begin semantics (JPAPersistenceStrategy.java:244-246) this read auto-commits outside the unit."
+  }
+ ],
+ "ops_fix": [
+  {
+   "n": 5,
+   "flags_add": [
+    "dirty-check"
+   ],
+   "note": "entry is already a managed entity (loaded via validateEntry -> getEntryForWrite -> strategy.load, JPAWeblogEntryManagerImpl.java:764 via em.find); strategy.store (JPAPersistenceStrategy.java:175-178) skips em.persist() when em.contains(obj) is true, so the weblogentry UPDATE at JPAWeblogEntryManagerImpl.java:242 comes from dirty checking at flush(), not from a new persist."
+  },
+  {
+   "n": 6,
+   "flags_add": [
+    "dirty-check"
+   ],
+   "note": "WeblogEntryTagAggregate.store (JPAWeblogEntryManagerImpl.java:320-337) is a real persist only when the aggregate row did not exist yet (weblogTagData/siteTagData == null); when a row for the tag/website already exists it is a managed entity, and the store() call (JPAPersistenceStrategy.java:171-178) is skipped -> the UPDATE comes from dirty checking of setTotal/setLastUsed instead. Both paths run from the same call site."
+  },
+  {
+   "n": 8,
+   "flags_add": [
+    "dirty-check"
+   ],
+   "note": "JPAWeblogManagerImpl.saveWeblog (JPAWeblogManagerImpl.java:103-107) calls strategy.store(weblog) on entry.getWebsite(), which is the already-managed Weblog the entry was loaded from; store() skips em.persist() (em.contains == true), so the weblog row is updated via dirty checking of setLastModified, not a fresh persist."
+  }
+ ],
+ "notes": "validateUser (BaseAPIHandler.java:160, roller_user) and validateEntry/getEntryForWrite (BaseAPIHandler.java:220, weblogentry) are DB reads the extractor did not capture at all; they run before the try block in editPost, before any write, so they would be outside the boundary anyway and are not added as operations. Ops 2 and 3 (updateTagCount's two getSingleResult reads, JPAWeblogEntryManagerImpl.java:300/310, reached inside a loop over entry's tags at saveWeblogEntry.java:209-223) have mixed timing: on the first tag of the first invocation they can still run before any write in the method (outside the unit), but on later loop iterations they run after the transaction has opened (inside the unit); kept as-is because later iterations are inside the unit, but I could not resolve which iteration actually runs first without runtime data, which is why confidence is medium.",
+ "chash": "1d2674e3e597",
+ "batch": "apache_roller-0011",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:57:51"
+}

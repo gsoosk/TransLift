@@ -1,0 +1,27 @@
+{
+ "key": "d335591301fd",
+ "verdict": "corrected",
+ "confidence": "medium",
+ "depth": "full",
+ "boundary": "Lazy JPA transaction: JPAWeblogEntryManagerImpl.saveWeblogCategory first checks existence via getWeblogCategory (CategoryEdit.java:130 -> JPAWeblogEntryManagerImpl.java:95, a plain query that auto-commits on its own before the lazy begin). The unit then begins at roller.getWeblogManager().saveWeblog(cat.getWeblog())'s strategy.store (JPAWeblogEntryManagerImpl.java:102 -> JPAWeblogManagerImpl.java:102-107), continues through strategy.store(cat) (JPAWeblogEntryManagerImpl.java:103), and commits at CategoryEdit.java:131 (WebloggerFactory.getWeblogger().flush()).",
+ "ops_remove": [
+  {
+   "n": 2,
+   "note": "getWeblogCategory (JPAWeblogEntryManagerImpl.java:728, called from saveWeblogCategory at :95) runs before any write in this method; a plain query (getEntityManager(false)) that auto-commits on its own before the lazy begin."
+  }
+ ],
+ "ops_fix": [
+  {
+   "n": 3,
+   "flags_add": [
+    "dirty-check"
+   ],
+   "note": "cat.getWeblog() is the Weblog already loaded earlier in the same request (same thread-local EntityManager, e.g. via getActionWeblog()), so it is already managed when JPAWeblogManagerImpl.saveWeblog calls strategy.store (JPAWeblogManagerImpl.java:102-107): persist() is a no-op. The UPDATE of weblog is written by dirty checking weblog.setLastModified(...) at commit."
+  }
+ ],
+ "notes": "Op1 (weblogcategory persist) is a genuine insert only on the isAdd() path, where CategoryEdit.myPrepare creates a fresh WeblogCategory (CategoryEdit.java:73); when editing, myPrepare loads the existing category with wmgr.getWeblogCategory (CategoryEdit.java:79) on the same EntityManager, so it is already managed and this op is really a dirty-check UPDATE too. Left op1 as-is since the two paths share one row and the create path is a genuine insert; confidence medium because myPrepare runs outside this draft's call graph.",
+ "chash": "af9d11976de1",
+ "batch": "apache_roller-0005",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:53:29"
+}

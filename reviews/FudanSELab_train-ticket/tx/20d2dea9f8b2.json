@@ -1,0 +1,11 @@
+{
+ "key": "20d2dea9f8b2",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: InsidePaymentController.drawBack calls InsidePaymentServiceImpl.drawBack, which does a findByUserId (own commit) then, if found, a save (own commit).",
+ "chash": "068eacacfe1e",
+ "batch": "FudanSELab_train-ticket-0002",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:21:45"
+}

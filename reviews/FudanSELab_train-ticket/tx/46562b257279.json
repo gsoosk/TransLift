@@ -1,0 +1,11 @@
+{
+ "key": "46562b257279",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: OrderController.updateOrder (web) calls OrderServiceImpl.updateOrder, a plain Spring Data repository call sequence with no enclosing @Transactional; findById and save each commit separately.",
+ "chash": "e97245b08a0a",
+ "batch": "FudanSELab_train-ticket-0003",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:21:45"
+}

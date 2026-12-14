@@ -1,0 +1,11 @@
+{
+ "key": "e1b855089657",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: MediaFileView.execute reads a directory (getMediaFileDirectory or getMediaFileDirectoryByName, depending on which field is set) and lists its already-loaded media files in memory; both reads auto-commit on their own and there is no write anywhere in this path.",
+ "chash": "2287300bbb05",
+ "batch": "apache_roller-0007",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

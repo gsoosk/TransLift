@@ -1,0 +1,11 @@
+{
+ "key": "e01ceecd46e8",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: OrderController.payOrder calls OrderServiceImpl.payOrder, which does a findById (own commit) then, if present, a save (own commit).",
+ "chash": "878555c08475",
+ "batch": "FudanSELab_train-ticket-0002",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:22:37"
+}

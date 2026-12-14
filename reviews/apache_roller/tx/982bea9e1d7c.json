@@ -1,0 +1,11 @@
+{
+ "key": "982bea9e1d7c",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "JPAPersistenceStrategy region in StylesheetEdit.delete: begins lazily at em.remove(template) (StylesheetEdit.java:312, JPAPersistenceStrategy.java:199) and commits at WebloggerFactory.getWeblogger().flush() (StylesheetEdit.java:323); nothing runs before the first write, and the cache invalidation (:320) runs before the commit but touches no table.",
+ "chash": "5a7bddbe5057",
+ "batch": "apache_roller-0008",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

@@ -1,0 +1,11 @@
+{
+ "key": "8f96c3b2cbb9",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: PaymentController.addMoney (web) calls PaymentServiceImpl.addMoney, a single Spring Data save that auto-commits.",
+ "chash": "bd7ab9c4af71",
+ "batch": "FudanSELab_train-ticket-0003",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:21:45"
+}

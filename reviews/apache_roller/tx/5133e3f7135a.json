@@ -1,0 +1,21 @@
+{
+ "key": "5133e3f7135a",
+ "verdict": "corrected",
+ "confidence": "medium",
+ "depth": "full",
+ "boundary": "Lazy JPA transaction over the delete loop (Bookmarks.java:142-151): the unit begins at the first strategy.remove(bookmark) reached (JPABookmarkManagerImpl.java:144, getEntityManager(true)) and stays open across the remaining loop iterations, committing once at Bookmarks.java:155 (WebloggerFactory.getWeblogger().flush()).",
+ "ops_fix": [
+  {
+   "n": 3,
+   "flags_add": [
+    "dirty-check"
+   ],
+   "note": "weblog = bookmark.getWebsite() is the Weblog already loaded earlier in the same request (same thread-local EntityManager, e.g. via getActionWeblog()), so it is already managed when JPAWeblogManagerImpl.saveWeblog calls strategy.store (JPAWeblogManagerImpl.java:102-107): persist() is a no-op. The UPDATE of weblog is written by dirty checking weblog.setLastModified(...) at commit."
+  }
+ ],
+ "notes": "Op1 (getBookmark lookup, JPABookmarkManagerImpl.java:89) is called once per selected bookmark, before that iteration's removeBookmark write. On the first iteration this read runs before any write has opened the lazy transaction and so auto-commits on its own, outside the boundary; on later iterations the transaction opened by the first iteration's remove() is still active, so the read runs inside the unit. Left the op as-is (loop-flagged) rather than removing it, since for the common multi-delete case most of its executions are genuinely inside the transaction; only the very first lookup is the edge case.",
+ "chash": "073953e7cfd8",
+ "batch": "apache_roller-0005",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

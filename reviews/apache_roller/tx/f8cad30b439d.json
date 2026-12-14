@@ -1,0 +1,12 @@
+{
+ "key": "f8cad30b439d",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "JPAPersistenceStrategy region begins lazily at the first write reached on the taken branch; the draft marks the begin at editor.removeMobileRendition (TemplateCollection.java:141), but when entry.getContent() != null the unit actually begins earlier, at editor.saveRendition(STANDARD) (TemplateCollection.java:139-140, JPAWeblogManagerImpl.saveTemplateRendition:266-271, strategy.store). Commits once at roller.flush() (TemplateCollection.java:134/named line 55 in the draft). No flush runs between any of the branches, so all six operations are in the same unit regardless of which write runs first.",
+ "notes": "Op membership and every op's fields are unaffected by the begin-marker placement since nothing commits before roller.flush(); only the 'begins here' description needed correcting, which is not a field the check tracks.",
+ "chash": "533c134e7846",
+ "batch": "apache_roller-0010",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:50:25"
+}

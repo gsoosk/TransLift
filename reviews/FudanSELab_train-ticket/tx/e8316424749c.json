@@ -1,0 +1,11 @@
+{
+ "key": "e8316424749c",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "Spring proxy around WaitListOrderServiceImpl.modifyWaitListOrderStatus, REQUIRED: commits on return, rolls back on RuntimeException; reads wait_list_order by findById then save writes it after setStatus.",
+ "chash": "7c08ff24964f",
+ "batch": "FudanSELab_train-ticket-0004",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:21:22"
+}

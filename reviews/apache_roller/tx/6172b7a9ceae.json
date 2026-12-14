@@ -1,0 +1,11 @@
+{
+ "key": "6172b7a9ceae",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: MediaFileImageDim.execute only reads: getMediaFile (op1) and the RuntimeConfigProperty lookup behind MediaFile.getPermalink's absolute-URL building (op2, via bean.copyFrom); both auto-commit on their own and there is no write or flush() anywhere in this path.",
+ "chash": "c0ace942493d",
+ "batch": "apache_roller-0007",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

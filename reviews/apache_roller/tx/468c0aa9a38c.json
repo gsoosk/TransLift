@@ -1,0 +1,11 @@
+{
+ "key": "468c0aa9a38c",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No enclosing transaction: MediaFileView.delete calls doDeleteMediaFile (explicit, programmatic-region, key 7254731ba7ce, commits on return) and then execute(), whose own reads (getMediaFileDirectory/getMediaFileDirectoryByName) auto-commit on their own; each statement/explicit unit commits separately.",
+ "chash": "5ec2e6fe91fc",
+ "batch": "apache_roller-0007",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

@@ -1,0 +1,11 @@
+{
+ "key": "6b891d561582",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "Spring proxy around WaitListOrderServiceImpl.updateOrder, REQUIRED: commits on return, rolls back on RuntimeException. Caller not shown in draft; reads wait_list_order by findById, then save (dirty setters via BeanUtils.copyProperties) writes it.",
+ "chash": "08100ffe81fe",
+ "batch": "FudanSELab_train-ticket-0004",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:21:22"
+}

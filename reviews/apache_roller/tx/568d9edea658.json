@@ -1,0 +1,25 @@
+{
+ "key": "568d9edea658",
+ "verdict": "corrected",
+ "confidence": "medium",
+ "depth": "full",
+ "boundary": "JPAPersistenceStrategy region begins lazily at the first write inside JPAWeblogEntryManagerImpl.saveWeblogEntry (JPAWeblogEntryManagerImpl.java:182-253), called from BloggerAPIHandler.editPost:356; commits at roller.flush() (:357).",
+ "ops_remove": [
+  {
+   "n": 1,
+   "note": "createAnchor's read (JPAWeblogEntryManagerImpl.java:591, getNamedQuery with getEntityManager(false)) is reached from saveWeblogEntry:201-203, before the tag-processing loops and before strategy.store(entry); it is unconditionally the first statement of saveWeblogEntry on the path where it runs, so it always precedes any write and auto-commits on its own, outside this unit (same pre-begin-read pattern as calibration.md)."
+  }
+ ],
+ "ops_fix": [
+  {
+   "n": 4,
+   "entity": "WeblogEntryTagAggregate",
+   "note": "The executeUpdate at JPAWeblogEntryManagerImpl.java:1262 is the named update WeblogEntryTagAggregate.removeByTotalLessEqual (DELETE FROM WeblogEntryTagAggregate); the entity column wrongly shows Weblog, the table (roller_weblogentrytagagg) is correct."
+  }
+ ],
+ "notes": "Ops 2 and 3 (updateTagCount's two reads, :1218/:1228) are also getEntityManager(false) reads; on the very first tag iteration, before updateTagCount's own strategy.store/executeUpdate has run, they could in principle run before the lazy transaction begins. Left them in place because the loop merges many iterations into one op and most iterations run after the transaction is already open; flagged for the same reason confidence is medium.",
+ "chash": "0df5efef96ad",
+ "batch": "apache_roller-0010",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:49:49"
+}

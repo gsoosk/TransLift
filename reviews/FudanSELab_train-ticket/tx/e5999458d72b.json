@@ -1,0 +1,11 @@
+{
+ "key": "e5999458d72b",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: CommandLineRunner InitData.run calls RouteServiceImpl.createAndModify 10 times (same call site, deduplicated); all 10 ids are 36-char UUID strings (>=32), so every call takes the else branch (findById then save, cascading route_distances/route_stations); nothing encloses it.",
+ "chash": "47331f1d153a",
+ "batch": "FudanSELab_train-ticket-0003",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:21:45"
+}

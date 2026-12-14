@@ -1,0 +1,11 @@
+{
+ "key": "871e0c02f660",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: EntryEdit.execute (EntryEdit.java:125) is a Struts2 action entry point with no enclosing tx; requireEntry/getEntry only read the already-prepared `entry` field (no DB call), and the \"entryEdit\" branch's copyFrom reads the entry's comment count (op 1, via WeblogEntry.getComments) through getEntityManager(false), auto-committing on its own. No write happens anywhere on this path.",
+ "chash": "4083ec8557c3",
+ "batch": "apache_roller-0006",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:51:22"
+}

@@ -1,0 +1,11 @@
+{
+ "key": "8c114d0797ed",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: ConsignPriceController.modifyPriceConfig (ConsignPriceController.java:51) calls ConsignPriceServiceImpl.createAndModifyPrice, which reads consign_price twice via findByIndex (:64, :65, each a separate Spring Data call) then saves consign_price (:75, own commit).",
+ "chash": "cb0f9a2cbe38",
+ "batch": "FudanSELab_train-ticket-0001",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:21:45"
+}

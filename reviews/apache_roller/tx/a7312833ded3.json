@@ -1,0 +1,11 @@
+{
+ "key": "a7312833ded3",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: MediaFileImageChooser.execute only reads directories (getMediaFileDirectory / getMediaFileDirectoryByName / getDefaultMediaFileDirectory, one of which runs depending on which id/name fields are set) and lists all directories (getMediaFileDirectories); every read auto-commits on its own and there is no write or flush() anywhere in this path.",
+ "chash": "962e881c2a80",
+ "batch": "apache_roller-0007",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

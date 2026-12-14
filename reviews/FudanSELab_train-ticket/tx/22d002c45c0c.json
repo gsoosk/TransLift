@@ -1,0 +1,11 @@
+{
+ "key": "22d002c45c0c",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: InitData.run (CommandLineRunner startup) calls TravelServiceImpl.create five times; each call is a separate implicit read-then-write unit (findByTripId then conditional save) on trip2; this record covers one such call.",
+ "chash": "6dc805e32b37",
+ "batch": "FudanSELab_train-ticket-0004",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:21:22"
+}

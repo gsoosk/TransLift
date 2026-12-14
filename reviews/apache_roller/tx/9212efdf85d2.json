@@ -1,0 +1,24 @@
+{
+ "key": "9212efdf85d2",
+ "verdict": "corrected",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: TagDataServlet.doPost delegates to doGet (TagDataServlet.java:66); each JPA read auto-commits on its own.",
+ "ops_fix": [
+  {
+   "n": 1,
+   "reads": [
+    "roller_weblogentrytagagg"
+   ],
+   "flags_remove": [
+    "unknown_table"
+   ],
+   "note": "The dynamic JPQL `FROM WeblogEntryTagAggregate` (JPAWeblogEntryManagerImpl.java:1109/1114) maps to table roller_weblogentrytagagg (WeblogEntryTagAggregate.orm.xml:26), same entity already resolved for this method in reviews/notes/apache_roller-0001.md."
+  }
+ ],
+ "notes": "",
+ "chash": "0fd934898908",
+ "batch": "apache_roller-0010",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:49:49"
+}

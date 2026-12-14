@@ -1,0 +1,11 @@
+{
+ "key": "7254731ba7ce",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "MediaFileBase.doDeleteMediaFile: getMediaFile (read) runs before any write and auto-commits outside the unit, which the extractor already excludes. removeMediaFile is not itself a separately flushing region (no internal flush() call), so its remove(mediaFile) (op1, the first write), refresh(directory) (op2) and saveWeblog's store (op3) all run in one continuous, still-open transaction that begins at op1 and commits at MediaFileBase.java:42 (Weblogger.flush()).",
+ "chash": "3f258d28267a",
+ "batch": "apache_roller-0007",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

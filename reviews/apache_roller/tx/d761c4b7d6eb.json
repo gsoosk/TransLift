@@ -1,0 +1,12 @@
+{
+ "key": "d761c4b7d6eb",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "JPAPersistenceStrategy region begins lazily at the first write, which is actually inside editor().create() (WeblogTemplateEditor.java:135, mgr.saveTemplate(template), itself calling strategy.store at JPAPersistenceStrategy.java:175), not at the postEntry:116 saveTemplate call the draft marks as the begin. create() (WeblogTemplateEditor.java:111-147) also calls saveRendition (:137-139, persists CustomTemplateRendition and dirty-checks/re-stores the Weblog) and, when the new template is the default page, saveWeblog (:144). postEntry's own saveTemplate call at TemplateCollection.java:116 is a second, redundant call on the now-managed template (store()'s em.contains check makes it a no-op) followed by roller.flush() at :117, which is the single commit for all of create()'s writes plus this call's own saveWeblog.",
+ "notes": "All three writes (WeblogTemplate, Weblog, CustomTemplateRendition) land in the same unit regardless of the exact call site, because no flush() runs until TemplateCollection.postEntry:117; the persist attributed to op 1's call site (postEntry:116) is actually a no-op re-store of an already-managed entity, the real insert happens earlier inside editor().create() (WeblogTemplateEditor.java:135), but the table and unit membership are unaffected, so only the boundary description needed correcting, not any op field.",
+ "chash": "8c1d3a177b83",
+ "batch": "apache_roller-0010",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:50:25"
+}

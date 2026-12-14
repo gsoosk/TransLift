@@ -1,0 +1,22 @@
+{
+ "key": "386e4a2f3fbf",
+ "verdict": "corrected",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "FolderEdit.save calls BookmarkManager.saveFolder, which first runs the duplicate-name check reads (getFolder(id) at JPABookmarkManagerImpl.java:85/177-180, and isDuplicateFolderName at :85/342-347) before any write, so those auto-commit outside the unit (no EM transaction active yet). The unit really begins at the first write, strategy.store(folder) (JPAPersistenceStrategy.java:175, called at JPABookmarkManagerImpl.java:89), continues with saveWeblog's store(weblog) (:92), and commits at FolderEdit.save:46 (Weblogger.flush()).",
+ "ops_remove": [
+  {
+   "n": 2,
+   "note": "find(WeblogBookmarkFolder) via getFolder(id) (JPAPersistenceStrategy.java:223, called from saveFolder:85/154) runs before the first write (store(folder) at saveFolder:89); it auto-commits outside this unit per app calibration."
+  },
+  {
+   "n": 3,
+   "note": "getSingleResult via isDuplicateFolderName/getFolder(website,name) (JPABookmarkManagerImpl.java:300, called from saveFolder:85/154) also runs before the first write at saveFolder:89; it auto-commits outside this unit."
+  }
+ ],
+ "notes": "",
+ "chash": "8fd00e4a09be",
+ "batch": "apache_roller-0007",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

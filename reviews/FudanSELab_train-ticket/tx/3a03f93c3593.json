@@ -1,0 +1,11 @@
+{
+ "key": "3a03f93c3593",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: FoodDeliveryController.deleteFoodDeliveryOrder (FoodDeliveryController.java:40) calls FoodDeliveryServiceImpl.deleteFoodDeliveryOrder, which reads food_delivery_order via findById (:78, own commit) then conditionally deletes it by id (:83, own commit), cascading the delete to food_delivery_order_food_list.",
+ "chash": "9f1d591d394b",
+ "batch": "FudanSELab_train-ticket-0001",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:22:42"
+}

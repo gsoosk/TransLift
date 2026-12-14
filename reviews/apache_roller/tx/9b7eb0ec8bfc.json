@@ -1,0 +1,22 @@
+{
+ "key": "9b7eb0ec8bfc",
+ "verdict": "corrected",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "Lazy JPA transaction: everything up to and including the pre-checks and reads (getUserCount, activationEnabled property read, retryActivationCode's getUserByActivationCode, and JPAUserManagerImpl.addUser's own getUsers/getUserByUserName lookups) runs before any write and auto-commits separately, per reviews/apache_roller/calibration.md. The unit actually begins at JPAUserManagerImpl.addUser's strategy.store(newUser) (JPAUserManagerImpl.java:251, new User persist), continues through grantRole's hasRole read and UserRole persist (JPAUserManagerImpl.java:329-333), then JPAPropertiesManagerImpl.saveProperty's RuntimeConfigProperty persist back in Register.save (Register.java:242), and commits at Register.java:243 (WebloggerFactory.getWeblogger().flush()).",
+ "ops_remove": [
+  {
+   "n": 1,
+   "note": "getUserByActivationCode (JPAUserManagerImpl.java:345) runs via retryActivationCode (Register.java:227), before mgr.addUser's first write; a plain query (getEntityManager(false)) that auto-commits on its own before the lazy begin."
+  },
+  {
+   "n": 2,
+   "note": "getUsers (JPAUserManagerImpl.java:254, called from addUser at :234) also runs before addUser's own strategy.store(newUser) at :251 -- the actual first write -- so it too auto-commits outside this unit."
+  }
+ ],
+ "notes": "addUser's own getUserByUserName(newUser.getUserName()) / getUserByUserName(...toLowerCase()) checks (JPAUserManagerImpl.java:246-247) also read roller_user before the first write and are missing from the draft entirely; not added since they would fall outside this unit's boundary regardless. The activationEnabled property read (WebloggerRuntimeConfig.getBooleanProperty(\"user.account.email.activation\"), Register.java:218) likewise reads roller_properties before the first write and is also missing from the draft; same reasoning, not added.",
+ "chash": "5bfed9fd6535",
+ "batch": "apache_roller-0005",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

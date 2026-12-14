@@ -1,0 +1,11 @@
+{
+ "key": "8d286fce09f8",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: InsidePaymentController.createAccount calls InsidePaymentServiceImpl.createAccount, which does a findByUserId (own commit) then, if the list is empty, a save (own commit).",
+ "chash": "480680f42c64",
+ "batch": "FudanSELab_train-ticket-0002",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:21:45"
+}

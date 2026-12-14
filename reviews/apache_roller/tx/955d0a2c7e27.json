@@ -1,0 +1,50 @@
+{
+ "key": "955d0a2c7e27",
+ "verdict": "corrected",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "Three flush() points lie on this one call path, so the catalogued commit point (CreateWeblog.java:146, WebloggerFactory.getWeblogger().flush()) really closes only the last of three units. addWeblog's own flush (JPAWeblogManagerImpl.java:283) commits the Weblog persist (op1) first; addWeblogContents' own flush (JPAWeblogManagerImpl.java:349) then commits the permission/category/folder/bookmark/user-read/mediafiledir work (ops 2,3,4,5,7,9,10) as a second, already-closed unit. This root's own unit begins lazily at the first write reached after that second flush: AutoPing persist in the for-loop (JPAAutoPingManagerImpl.java:68 -> JPAPersistenceStrategy.store, JPAPersistenceStrategy.java:171-175), called from JPAWeblogManagerImpl.java:359, and commits at CreateWeblog.java:146.",
+ "ops_remove": [
+  {
+   "n": 1,
+   "note": "Weblog persist is committed by addWeblog's own flush (JPAWeblogManagerImpl.java:283) before addWeblogContents even runs; belongs to an earlier, already-committed unit."
+  },
+  {
+   "n": 2,
+   "note": "read inside grantWeblogPermission (JPAUserManagerImpl.java:419), reached before addWeblogContents' own flush at JPAWeblogManagerImpl.java:349; belongs to the second, already-committed unit."
+  },
+  {
+   "n": 3,
+   "note": "WeblogCategory persist in addWeblogContents' category loop (JPAWeblogManagerImpl.java:312), before the flush at :349."
+  },
+  {
+   "n": 4,
+   "note": "WeblogBookmarkFolder persist (JPAWeblogManagerImpl.java:326), before the flush at :349."
+  },
+  {
+   "n": 5,
+   "note": "WeblogBookmark persist in the blogroll loop (JPAWeblogManagerImpl.java:341), before the flush at :349."
+  },
+  {
+   "n": 6,
+   "note": "getCommonPingTargets is a read with no pending write before it in this third unit; it runs with no transaction active (lazy begin happens at the next write, op8) and auto-commits on its own, outside this unit's boundary."
+  },
+  {
+   "n": 7,
+   "note": "WeblogPermission persist/update inside grantWeblogPermission, before the flush at :349."
+  },
+  {
+   "n": 9,
+   "note": "User read via Weblog.getCreator (called while evaluating grantWeblogPermission's argument), before the flush at :349."
+  },
+  {
+   "n": 10,
+   "note": "MediaFileDirectory persist via createDefaultMediaFileDirectory (JPAWeblogManagerImpl.java:346), before the flush at :349."
+  }
+ ],
+ "notes": "Only op8 (AutoPing persist) runs inside this root's actual unit of work; everything else reached by the extractor's walk belongs to two earlier units that already committed via nested flush() calls inside addWeblog/addWeblogContents, the same multi-flush pattern already reported in reviews/notes/apache_roller-0001.md and calibration.md.",
+ "chash": "bc9f71d3e852",
+ "batch": "apache_roller-0005",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

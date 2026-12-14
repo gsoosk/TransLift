@@ -1,0 +1,11 @@
+{
+ "key": "0cc376700b88",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: Comments.query (Comments.java:182) is a Struts2 action entry point with no enclosing tx; loadComments resolves the query entry (op 2, via getWeblogEntry) and runs the comment search (op 1, via getComments, called again directly at Comments.java:199 for the bulk-delete count), and buildBaseUrl's absolute-URL lookup reads a runtime property (op 3). All three go through getEntityManager(false) (JPAPersistenceStrategy.java:242-248), so each auto-commits on its own; no write happens anywhere on this path.",
+ "chash": "3e8abdaba94b",
+ "batch": "apache_roller-0006",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:51:22"
+}

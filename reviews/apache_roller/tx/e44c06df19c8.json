@@ -1,0 +1,18 @@
+{
+ "key": "e44c06df19c8",
+ "verdict": "corrected",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "JPAPersistenceStrategy region in MemberResign.resign: the permission lookup (JPAUserManagerImpl.java:510) runs on an auto-commit EM (getEntityManager(false)) before the unit begins. The unit begins lazily at whichever of strategy.remove/strategy.store runs (JPAUserManagerImpl.java:520 or :523, exactly one per call since isEmpty() is a branch) and commits at WebloggerFactory.getWeblogger().flush() (MemberResign.java:74).",
+ "ops_remove": [
+  {
+   "n": 1,
+   "note": "getSingleResult at JPAUserManagerImpl.java:510 runs via getNamedQuery's getEntityManager(false), before any write opens the lazily-begun transaction (calibration: reads before the first write auto-commit outside the unit)"
+  }
+ ],
+ "notes": "Tables read reduce to none; the read is outside the transaction boundary.",
+ "chash": "eba96ec8fdbe",
+ "batch": "apache_roller-0008",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

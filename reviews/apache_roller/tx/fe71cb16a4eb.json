@@ -1,0 +1,11 @@
+{
+ "key": "fe71cb16a4eb",
+ "verdict": "excluded",
+ "exclude_reason": "No database operation belongs to this root once the nested region is accounted for. manager.moveMediaFile(mediaFile, targetDirectory) at MediaFileBase.java:63 (the extractor's own \"region begins here\" marker) calls JPAMediaFileManagerImpl.moveMediaFiles (MediaFileAdd... JPAMediaFileManagerImpl.java:106), which is itself a separately catalogued programmatic region (key d3ab450cd6ac) run once per moved file: it stores the MediaFile and MediaFileDirectory and saves the weblog (ops 2/3/6 here, JPAMediaFileManagerImpl.java:191/194/197) and commits with its own internal flush() (:200) before doMoveSelected ever reaches its own flush() at MediaFileBase.java:70; the two refresh calls after that internal flush (ops 4/5, :202/206) are dead reads outside any unit (app's flush()-then-refresh() pattern). The earlier read op1 (getMediaFile, JPAMediaFileManagerImpl.java:365, called from the first loop at doMoveSelected:168) also runs before line 63's marker, i.e. before any write, and auto-commits outside any unit, the same category as the targetDirectory lookup (getMediaFileDirectory) the extractor already left out of the table. With ops 1-6 all removed, doMoveSelected's own flush() at MediaFileBase.java:70 has nothing left to commit: every actual write is already committed, once per moved file, inside the nested moveMediaFiles region.",
+ "confidence": "high",
+ "depth": "full",
+ "chash": "448843569379",
+ "batch": "apache_roller-0007",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:44"
+}

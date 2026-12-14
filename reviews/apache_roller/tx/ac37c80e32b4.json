@@ -1,0 +1,22 @@
+{
+ "key": "ac37c80e32b4",
+ "verdict": "corrected",
+ "confidence": "medium",
+ "depth": "full",
+ "boundary": "CategoryCollection.putEntry (CategoryCollection.java:124-144), reached from RollerAtomServlet.service: the lazy transaction begins at saveWeblog's strategy.store(weblog) inside saveWeblogCategory (JPAWeblogEntryManagerImpl.java:93-103, called at :138), not at method entry; roller.flush() at :139 commits. The reads before that write run via getEntityManager(false) and auto-commit outside the unit: requireWeblog's weblog lookup (CategoryCollection.java:126, cache-hit find, op 4) and saveWeblogCategory's own existence check getWeblogCategory(cat.getId()) (:95, op 2).",
+ "ops_remove": [
+  {
+   "n": 2,
+   "note": "getWeblogCategory(cat.getId()) (JPAWeblogEntryManagerImpl.java:95) runs via getEntityManager(false) before strategy.store(weblog) at :66 opens the lazy transaction; auto-commits outside the unit (app fact in calibration.md)."
+  },
+  {
+   "n": 4,
+   "note": "Weblog read from requireWeblog (CategoryCollection.java:126, via JPAWeblogManagerImpl.getWeblogByHandle cache-hit find) runs before manager().saveWeblogCategory() is called at :138; outside this unit's boundary."
+  }
+ ],
+ "notes": "requireCategory(weblog, pathInfo) (CategoryCollection.java:233-241, called at :128) calls JPAWeblogEntryManagerImpl.getWeblogCategory(Weblog, String) (JPAWeblogEntryManagerImpl.java:796-815), which runs the named query WeblogCategory.getByWeblog&Id against weblogcategory -- a read the extractor's walk never reached (no code section for requireCategory in the draft). Not added as an op because, like ops 2 and 4, it runs entirely before the first write and would be dropped as outside the boundary anyway; recorded here for completeness. Op 1 (weblogcategory persist) and op 3 (weblog persist, the true first write) are the operations genuinely committed by roller.flush().",
+ "chash": "7b4efb8d50ea",
+ "batch": "apache_roller-0009",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

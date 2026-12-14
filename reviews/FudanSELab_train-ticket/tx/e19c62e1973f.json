@@ -1,0 +1,11 @@
+{
+ "key": "e19c62e1973f",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "Spring proxy around ConfigServiceImpl.delete, REQUIRED (@Transactional on the method, ConfigServiceImpl.java:70): starts at the call from ConfigController.deleteConfig, commits on return.",
+ "chash": "96c784d5ddfa",
+ "batch": "FudanSELab_train-ticket-0001",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:21:45"
+}

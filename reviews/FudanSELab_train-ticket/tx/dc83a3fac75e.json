@@ -1,0 +1,11 @@
+{
+ "key": "dc83a3fac75e",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: InsidePaymentController.addMoney calls InsidePaymentServiceImpl.addMoney, which does a findByUserId (own commit) then, if found, a save (own commit).",
+ "chash": "269de1ea58aa",
+ "batch": "FudanSELab_train-ticket-0002",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:21:45"
+}

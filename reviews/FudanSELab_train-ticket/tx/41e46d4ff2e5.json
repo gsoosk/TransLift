@@ -1,0 +1,11 @@
+{
+ "key": "41e46d4ff2e5",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: InitUser.run (CommandLineRunner, InitUser.java:27) does two independent read-then-conditional-write sequences on auth_user, each findByUsername and save a separate Spring Data call that commits on its own.",
+ "chash": "4e3160011c56",
+ "batch": "FudanSELab_train-ticket-0001",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:21:45"
+}

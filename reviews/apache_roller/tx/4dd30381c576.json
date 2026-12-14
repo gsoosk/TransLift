@@ -1,0 +1,22 @@
+{
+ "key": "4dd30381c576",
+ "verdict": "corrected",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "JPAPersistenceStrategy region in Templates.add: WeblogTemplateEditor.create's validateNew() (Templates.java:121, WeblogTemplateEditor.java:115) runs its name-conflict lookup (JPAWeblogManagerImpl.java:630) on an auto-commit EM before any write. The unit begins lazily at saveTemplate's store(template) (WeblogTemplateEditor.java:135, JPAPersistenceStrategy.java:175) and commits at WebloggerFactory.getWeblogger().flush() (Templates.java:124). `return execute();` (Templates.java:138) then runs Templates.execute's own auto-commit read of weblog_custom_template (already catalogued read-only implicit transaction 99f4d2188f55) after that commit.",
+ "ops_remove": [
+  {
+   "n": 1,
+   "note": "getResultList at JPAWeblogManagerImpl.java:647 runs inside Templates.execute, called from Templates.add:138 via `return execute();` after WebloggerFactory.getWeblogger().flush() already committed; it is the same auto-commit read already catalogued as implicit transaction 99f4d2188f55, not part of this region"
+  },
+  {
+   "n": 2,
+   "note": "getSingleResult at JPAWeblogManagerImpl.java:630 runs inside validateNew() (WeblogTemplateEditor.java:101), the first statement of create(), before saveTemplate's write opens the lazily-begun transaction"
+  }
+ ],
+ "notes": "Tables read drop to none; the three writes (ops 3-5) are unaffected.",
+ "chash": "efcffa32cef5",
+ "batch": "apache_roller-0008",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

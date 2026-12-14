@@ -1,0 +1,11 @@
+{
+ "key": "14c2ad5a2acb",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: TrainController.delete (web) calls TrainServiceImpl.delete; findById and deleteById each commit separately, no enclosing @Transactional.",
+ "chash": "c8412801d5ed",
+ "batch": "FudanSELab_train-ticket-0003",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:22:45"
+}

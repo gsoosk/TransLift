@@ -1,0 +1,20 @@
+{
+ "key": "c4b112e9b5b9",
+ "verdict": "corrected",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "Lazy JPA transaction around JPABookmarkManagerImpl.removeFolder, called from Bookmarks.java:172 (strategy.remove, getEntityManager(true)); the preceding getFolderById lookup (Bookmarks.java:164) and the later getDefaultFolder lookup (Bookmarks.java:181, after the flush) both run with no transaction open and are outside this unit. Commits at Bookmarks.java:175 (WebloggerFactory.getWeblogger().flush()).",
+ "ops_fix": [
+  {
+   "n": 2,
+   "flags_add": [
+    "dirty-check"
+   ],
+   "note": "weblog = folder.getWeblog() is the Weblog already loaded earlier in the same request (same thread-local EntityManager, e.g. via getActionWeblog()), so it is already managed when JPAWeblogManagerImpl.saveWeblog calls strategy.store (JPAWeblogManagerImpl.java:102-107): persist() is a no-op. The UPDATE of weblog is written by dirty checking weblog.setLastModified(...) at commit."
+  }
+ ],
+ "chash": "c16602624d25",
+ "batch": "apache_roller-0005",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

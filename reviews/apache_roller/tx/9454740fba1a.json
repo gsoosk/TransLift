@@ -1,0 +1,11 @@
+{
+ "key": "9454740fba1a",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction of its own. MediaFileView.includeInGallery calls MediaFileBase.doIncludeMediaFileInGallery (explicit programmatic-region, key 49d54c006d5b, commits independently at its own flush()), then execute() runs two auto-commit reads of MediaFileDirectory via getEntityManager(false) (JPAMediaFileManagerImpl.java:383/437, JPAPersistenceStrategy.java:286).",
+ "chash": "3961e76b785e",
+ "batch": "apache_roller-0008",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

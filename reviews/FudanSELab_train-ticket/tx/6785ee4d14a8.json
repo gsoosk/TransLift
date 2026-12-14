@@ -1,0 +1,11 @@
+{
+ "key": "6785ee4d14a8",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "Spring proxy around SecurityServiceImpl.deleteSecurityConfig, REQUIRED (@Transactional, no non-default attrs): starts at the call from SecurityController.delete, commits on return, rolls back on RuntimeException; deleteById runs before the findById check, both in the same transaction.",
+ "chash": "cfdcfb643fee",
+ "batch": "FudanSELab_train-ticket-0003",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:22:45"
+}

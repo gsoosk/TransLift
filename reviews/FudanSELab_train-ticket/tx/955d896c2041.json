@@ -1,0 +1,19 @@
+{
+ "key": "955d896c2041",
+ "verdict": "corrected",
+ "confidence": "high",
+ "depth": "full",
+ "subkind": "startup/read-then-write",
+ "boundary": "No transaction: CommandLineRunner InitData.run calls PriceServiceImpl.createNewPriceConfig 10 times (same call site, deduplicated); each findById/save pair commits separately, nothing encloses it.",
+ "ops_remove": [
+  {
+   "n": 1,
+   "note": "op1 (save, if-branch, PriceServiceImpl.java:52) only runs when createAndModifyPriceConfig.getId() is null or shorter than 10 chars; every call in InitData.run passes a full UUID string (36 chars, e.g. InitData.java:31), so all 10 calls take the else branch (findById+save at PriceServiceImpl.java:55/66) and op1 never executes from this root."
+  }
+ ],
+ "notes": "With op1 unreachable, the only writes come from the else branch, preceded by a read, so the shape is read-then-write rather than multi-write.",
+ "chash": "12ccb5660df0",
+ "batch": "FudanSELab_train-ticket-0003",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:21:45"
+}

@@ -1,0 +1,11 @@
+{
+ "key": "901baa8381c0",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: FoodController.createFoodBatches calls FoodServiceImpl.createFoodOrdersInBatch; each findByOrderId existence check in the first loop and each save in the second loop is its own Spring Data commit, so the batch is an unprotected multi-write; message sends after the save loop run after those commits.",
+ "chash": "13a7febe55c2",
+ "batch": "FudanSELab_train-ticket-0002",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:21:45"
+}

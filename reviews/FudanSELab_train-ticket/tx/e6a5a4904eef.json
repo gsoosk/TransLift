@@ -1,0 +1,11 @@
+{
+ "key": "e6a5a4904eef",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "Spring proxy around TrainServiceImpl.update, REQUIRED: starts at the call from TrainController.update, commits on return, rolls back on RuntimeException.",
+ "chash": "9f5c7d79fe9b",
+ "batch": "FudanSELab_train-ticket-0004",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:21:22"
+}

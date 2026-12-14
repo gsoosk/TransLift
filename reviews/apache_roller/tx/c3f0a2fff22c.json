@@ -1,0 +1,11 @@
+{
+ "key": "c3f0a2fff22c",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: Bookmarks.view (web) optionally looks up a folder by id, then delegates to Bookmarks.execute, which lists all folders; both reads auto-commit on their own.",
+ "chash": "7146c66816b8",
+ "batch": "apache_roller-0005",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

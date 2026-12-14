@@ -1,0 +1,18 @@
+{
+ "key": "0f93b1ca2629",
+ "verdict": "corrected",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: MediaFileView.search calls searchMediaFiles, a single runtime-built JPQL query against MediaFile (op1, JPAMediaFileManagerImpl.java:689, with an EXISTS subquery against MediaFileTag), which auto-commits on its own; there is no write anywhere in this path.",
+ "ops_fix": [
+  {
+   "n": 1,
+   "entity": "MediaFile",
+   "note": "the query is `SELECT m FROM MediaFile m WHERE ...` (with an EXISTS subquery against MediaFileTag); the draft's Entity column said Weblog, which is only a query parameter (m.directory.weblog = ?1), not the queried entity."
+  }
+ ],
+ "chash": "3a3238c7be30",
+ "batch": "apache_roller-0007",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

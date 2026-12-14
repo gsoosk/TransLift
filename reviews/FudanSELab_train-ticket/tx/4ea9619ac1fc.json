@@ -1,0 +1,11 @@
+{
+ "key": "4ea9619ac1fc",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: CommandLineRunner InitData.run calls SecurityServiceImpl.addNewSecurityConfig twice (same call site, deduplicated); findByName and save each commit separately, nothing encloses it.",
+ "chash": "99f17c406bdf",
+ "batch": "FudanSELab_train-ticket-0003",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:22:45"
+}

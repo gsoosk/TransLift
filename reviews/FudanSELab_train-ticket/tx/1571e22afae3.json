@@ -1,0 +1,24 @@
+{
+ "key": "1571e22afae3",
+ "verdict": "corrected",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: each repository call auto-commits. FoodDeliveryController.updateDeliveryTime calls FoodDeliveryServiceImpl.updateDeliveryTime, which does a findById (own commit) then, if found, a save (own commit); the HttpHeaders param is unused for DB.",
+ "ops_fix": [
+  {
+   "n": 2,
+   "writes": [
+    "food_delivery_order"
+   ],
+   "flags_remove": [
+    "cascade"
+   ],
+   "note": "save re-saves a FoodDeliveryOrder loaded by findById whose food_delivery_order_food_list collection is never touched in this method, so Hibernate emits no collection SQL (FoodDeliveryServiceImpl.java:167); per calibration this is the documented cascade over-approximation."
+  }
+ ],
+ "notes": "Per reviews/FudanSELab_train-ticket/calibration.md, drop food_delivery_order_food_list from this transaction.",
+ "chash": "f2d1572d1060",
+ "batch": "FudanSELab_train-ticket-0002",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:21:45"
+}

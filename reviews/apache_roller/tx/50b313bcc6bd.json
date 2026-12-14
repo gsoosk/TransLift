@@ -1,0 +1,19 @@
+{
+ "key": "50b313bcc6bd",
+ "verdict": "corrected",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: OpenSearchServlet.doGet is a plain servlet GET; each JPA read auto-commits on its own via JPAPersistenceStrategy.getEntityManager(false).",
+ "ops_fix": [
+  {
+   "n": 2,
+   "cond": true,
+   "note": "Every call site reaching WebloggerRuntimeConfig.getProperty -> JPAPersistenceStrategy.load (OpenSearchServlet.java:43, inside `if (pathInfo.length == 0)`, and :78-80, inside `if (isSiteWideWeblog(handle))`) is conditional; the draft left this op unmarked."
+  }
+ ],
+ "notes": "",
+ "chash": "226156452af5",
+ "batch": "apache_roller-0010",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:49:49"
+}

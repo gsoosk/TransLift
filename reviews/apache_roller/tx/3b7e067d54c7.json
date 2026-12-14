@@ -1,0 +1,11 @@
+{
+ "key": "3b7e067d54c7",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: Comments.execute (Comments.java:167) is a Struts2 action entry point with no enclosing tx; loadComments resolves the query entry (op 2, via getWeblogEntry) and runs the comment search (op 1, via getComments), and buildBaseUrl's absolute-URL lookup reads a runtime property (op 3, via JPAPropertiesManagerImpl.getProperty). All three go through getEntityManager(false) (JPAPersistenceStrategy.java:242-248), so each auto-commits on its own; no write happens anywhere on this path.",
+ "chash": "178b67504e10",
+ "batch": "apache_roller-0006",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:51:22"
+}

@@ -1,0 +1,12 @@
+{
+ "key": "9cbca230e222",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: CommandLineRunner InitData.run reads foodstores.txt in a while loop and calls StationFoodServiceImpl.createFoodStore once per store (real loop, InitData.java:34-58); each findById (eager station_food_list)/save (cascade) pair commits separately, nothing encloses it.",
+ "notes": "The write inside the loop correctly makes this startup/multi-write, unlike the mutually-exclusive if/else cases elsewhere in this batch.",
+ "chash": "6362d455f71e",
+ "batch": "FudanSELab_train-ticket-0003",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:22:45"
+}

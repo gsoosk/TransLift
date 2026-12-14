@@ -1,0 +1,11 @@
+{
+ "key": "6e586ab4eb0f",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: Bookmarks.execute (web) runs one read (getAllFolders -> bookmark_folder), auto-committing on its own.",
+ "chash": "075ecd24e381",
+ "batch": "apache_roller-0005",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

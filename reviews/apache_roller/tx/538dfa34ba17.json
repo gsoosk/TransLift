@@ -1,0 +1,11 @@
+{
+ "key": "538dfa34ba17",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: ValidateSaltInterceptor.intercept (ValidateSaltInterceptor.java:43-70) is a Struts2 interceptor; its own reads (session user lookup via RollerSession.getRollerSession, cache-miss/hit paths) each auto-commit. It conditionally calls BasicUserAutoProvision.execute (RollerSession.java:142), a separate explicit programmatic-region (key 8549d410df60) that commits its own writes to roller_user/userrole before returning, which is why the header lists those tables as written.",
+ "chash": "7a0d124768a3",
+ "batch": "apache_roller-0009",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

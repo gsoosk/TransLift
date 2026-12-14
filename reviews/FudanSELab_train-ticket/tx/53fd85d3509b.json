@@ -1,0 +1,11 @@
+{
+ "key": "53fd85d3509b",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: AssuranceController.modifyAssurance (AssuranceController.java:60) calls AssuranceServiceImpl.modify, which reads assurance via findAssuranceById (AssuranceServiceImpl.java:30, a Spring Data call, commits on its own) then conditionally saves assurance (AssuranceServiceImpl.java:107, its own commit); each statement commits separately.",
+ "chash": "991c3da61567",
+ "batch": "FudanSELab_train-ticket-0001",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:21:45"
+}

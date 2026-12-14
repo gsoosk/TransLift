@@ -1,0 +1,11 @@
+{
+ "key": "bdc2f1eb28d1",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: WeblogConfig.execute's getBean().copyFrom(weblog) reads a single config property (WebloggerRuntimeConfig.getProperty -> JPAPersistenceStrategy.load, roller_properties) on an auto-commit EM.",
+ "chash": "07d787405c9c",
+ "batch": "apache_roller-0008",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:54"
+}

@@ -1,0 +1,18 @@
+{
+ "key": "7d631d8928ff",
+ "verdict": "corrected",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: Pings.pingNow reads the suspend-ping flag (RuntimeConfigProperty via JPAPersistenceStrategy.load, roller_properties) and, unless suspended, calls WeblogUpdatePinger.sendPing before rendering with execute()/buildIsEnabledMap (auto-commit read of autoping, AutoPing.getByWebsite). All reads are on auto-commit EMs; no write.",
+ "effects_add": [
+  {
+   "kind": "http",
+   "at": "WeblogUpdatePinger.java:122",
+   "note": "sendPing builds an XmlRpcClient and calls client.execute(\"weblogUpdates.ping\", params) against the ping target's URL (called from Pings.java:164) — an outbound XML-RPC/HTTP call missing from the draft's header."
+  }
+ ],
+ "chash": "a2477609d278",
+ "batch": "apache_roller-0008",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:53:13"
+}

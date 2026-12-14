@@ -1,0 +1,11 @@
+{
+ "key": "984e50d85b0e",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: Categories.move (web) delegates to Categories.execute, which runs one read (getWeblogCategories -> weblogcategory), auto-committing on its own.",
+ "chash": "c981eb8c56a6",
+ "batch": "apache_roller-0005",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:53:29"
+}

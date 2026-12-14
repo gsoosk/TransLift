@@ -1,0 +1,22 @@
+{
+ "key": "22a9f78fc3cd",
+ "verdict": "corrected",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "CategoryRemove.remove (CategoryRemove.java:109-139) is two sequential commit units sharing the thread-local EM, not one. Unit 1, guarded by `getTargetCategoryId() != null` (line 115): moveWeblogCategoryContents first reads the source category's entries (op 4, via getWeblogEntries) and the matching category by name (op 5, via getWeblogCategoryByName) at JPAWeblogEntryManagerImpl.java:130/386/737, both through getEntityManager(false) with no transaction open yet, so they auto-commit outside the unit (JPAPersistenceStrategy.java:242-248, 284-292); the unit really begins at the loop's persist (op 1, JPAPersistenceStrategy.java:175, called from JPAWeblogEntryManagerImpl.java:137) and the conditional blogger-category persist (op 2, same line, called from :145), and commits at CategoryRemove.java:122. Unit 2 (line 128): removeWeblogCategory begins at its own remove() write (op 3, JPAPersistenceStrategy.java:199, called from JPAWeblogEntryManagerImpl.java:118), conditionally writes the weblog again if it was the blogger category (op 2's statement site, called from :121) and unconditionally via the trailing `roller.getWeblogManager().saveWeblog(cat.getWeblog())` (same statement site, JPAWeblogManagerImpl.java:106), and commits at CategoryRemove.java:129.",
+ "ops_remove": [
+  {
+   "n": 4,
+   "note": "getWeblogEntries' getResultList (JPAWeblogEntryManagerImpl.java:475, reached via retrieveWeblogEntries at :130) runs before moveWeblogCategoryContents' first write, through getEntityManager(false): it auto-commits outside the unit (calibration lazy-begin rule, JPAPersistenceStrategy.java:242-248)."
+  },
+  {
+   "n": 5,
+   "note": "getWeblogCategoryByName's getSingleResult (JPAWeblogEntryManagerImpl.java:745, reached inside getWeblogEntries at :386 because wesc.getCatName() is set) likewise runs before the first write and auto-commits outside the unit."
+  }
+ ],
+ "notes": "Two flush() points in one root (CategoryRemove.java:122 and :129): a second-unit pattern already flagged in calibration/reviews/notes for other roots with multiple flush() calls. Kept op 2's single row for its three call sites (moveWeblogCategoryContents:145 conditional in unit 1; removeWeblogCategory's conditional store at :121 and unconditional saveWeblog at :128 in unit 2) per the one-statement-site rule.",
+ "chash": "b966040ab38c",
+ "batch": "apache_roller-0006",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:51:22"
+}

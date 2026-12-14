@@ -1,0 +1,11 @@
+{
+ "key": "f7f8953d8fed",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "Spring proxy around UserServiceImpl.deleteUser, REQUIRED: starts at the call from UserController.deleteUserById, commits on return, rolls back on RuntimeException; the HTTP call to ts-auth-service at deleteUserAuth (UserServiceImpl.java:62) runs inside the transaction but is an external effect, not part of the DB work.",
+ "chash": "6077beec5f94",
+ "batch": "FudanSELab_train-ticket-0004",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:21:22"
+}

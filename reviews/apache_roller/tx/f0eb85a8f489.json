@@ -1,0 +1,22 @@
+{
+ "key": "f0eb85a8f489",
+ "verdict": "corrected",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "JPAPersistenceStrategy region begins lazily at the first write, strategy.store(mediaFile) (JPAMediaFileManagerImpl.java:318), reached from MediaCollection.putMedia via updateMediaFile; commits at roller.flush() (JPAMediaFileManagerImpl.java:320). Code after the flush runs outside this unit.",
+ "ops_remove": [
+  {
+   "n": 2,
+   "note": "strategy.refresh(mediaFile.getDirectory()) at JPAMediaFileManagerImpl.java:322 runs after the commit-point flush at :320, so it is outside this unit (same flush-then-refresh pattern noted in calibration.md)."
+  },
+  {
+   "n": 3,
+   "note": "roller.getWeblogManager().saveWeblog(weblog) at JPAMediaFileManagerImpl.java:324-325 runs after updateMediaFile's own flush() at :320; it is a second, uncommitted write belonging to a new unit, not this one (same pattern as updateMediaFile/createMediaFile/createThemeMediaFile reported in reviews/notes/apache_roller-0001.md)."
+  }
+ ],
+ "notes": "Op1 (persist MediaFile) is the only operation inside the boundary; ops 2 and 3 both run after updateMediaFile's flush() and were removed.",
+ "chash": "5ef26c8ec294",
+ "batch": "apache_roller-0010",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:49:49"
+}

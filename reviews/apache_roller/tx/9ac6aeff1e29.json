@@ -1,0 +1,18 @@
+{
+ "key": "9ac6aeff1e29",
+ "verdict": "corrected",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "JPAUserManagerImpl.declineWeblogPermission, called from MainMenu.java:94: the permission read is a plain query (getEntityManager(false)) and auto-commits on its own, outside the unit. The unit begins lazily at strategy.remove(existingPerm) (JPAUserManagerImpl.java:496 -> JPAPersistenceStrategy.java:197-200, getEntityManager(true)) and commits at MainMenu.java:95 (WebloggerFactory.getWeblogger().flush()).",
+ "ops_remove": [
+  {
+   "n": 1,
+   "note": "WeblogPermission read (JPAUserManagerImpl.java:491) runs through getNamedQuery -> getEntityManager(false), with no transaction open; it auto-commits on its own before the lazy begin, per reviews/apache_roller/calibration.md."
+  }
+ ],
+ "notes": "The weblog read via wmgr.getWeblog(getInviteId()) (MainMenu.java:90) also runs before the lazy begin and auto-commits separately; the extractor never listed it as an op, which is consistent with it being outside this unit.",
+ "chash": "6d326137102c",
+ "batch": "apache_roller-0005",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

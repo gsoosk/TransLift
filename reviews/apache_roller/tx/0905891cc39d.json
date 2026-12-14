@@ -1,0 +1,26 @@
+{
+ "key": "0905891cc39d",
+ "verdict": "corrected",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "JPAPersistenceStrategy region in TemplateEdit.save: myValidate() (TemplateEdit.java:114, before the try block) runs WeblogTemplateEditor.validateUpdate's two auto-commit lookups (JPAWeblogManagerImpl.java:630,:578) before any write. The unit begins lazily at saveTemplate's store(templateToSave) (TemplateEdit.java:131, JPAPersistenceStrategy.java:175) and commits at WebloggerFactory.getWeblogger().flush() (TemplateEdit.java:140).",
+ "ops_remove": [
+  {
+   "n": 2,
+   "note": "getSingleResult at JPAWeblogManagerImpl.java:630 runs inside myValidate() (TemplateEdit.java:114), entirely before the try block and its first write; outside the unit"
+  },
+  {
+   "n": 3,
+   "note": "getSingleResult at JPAWeblogManagerImpl.java:578, same myValidate() call, same reason as op 2"
+  },
+  {
+   "n": 4,
+   "note": "no path from TemplateEdit.save reaches a CustomTemplateRendition write: save() only calls saveTemplate(templateToSave), which calls strategy.store(template) [WeblogTemplate] and saveWeblog [Weblog] (JPAWeblogManagerImpl.java:244-250); JPAPersistenceStrategy.store is a generic Object sink shared with StylesheetEdit's saveTemplateRendition call sites elsewhere in the app, and this op is not reachable from this root"
+  }
+ ],
+ "notes": "Tables read drop to none; tables written reduce to weblog_custom_template (op 1) and weblog (op 5).",
+ "chash": "3136f3f48589",
+ "batch": "apache_roller-0008",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

@@ -1,0 +1,27 @@
+{
+ "key": "532af7c59158",
+ "verdict": "corrected",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "JPAUserManagerImpl.confirmWeblogPermission, called from MainMenu.java:73: the permission read is a plain query (getEntityManager(false)) and auto-commits on its own, outside the unit. The unit begins lazily at strategy.store(existingPerm) (JPAUserManagerImpl.java:477 -> JPAPersistenceStrategy.java:171-178), which calls getEntityManager(true) and opens the transaction even though persist() is a no-op (existingPerm is already managed from the earlier query on the same EntityManager) -- the real UPDATE comes from dirty checking at flush. Commits at MainMenu.java:74 (WebloggerFactory.getWeblogger().flush()).",
+ "ops_remove": [
+  {
+   "n": 1,
+   "note": "WeblogPermission read (JPAUserManagerImpl.java:470) runs through getNamedQuery -> getEntityManager(false), with no transaction open; it auto-commits on its own before the lazy begin, per reviews/apache_roller/calibration.md."
+  }
+ ],
+ "ops_fix": [
+  {
+   "n": 2,
+   "flags_add": [
+    "dirty-check"
+   ],
+   "note": "existingPerm was loaded by the preceding query on the same EntityManager, so em.contains(existingPerm) is true in JPAPersistenceStrategy.store (JPAPersistenceStrategy.java:173): persist() never runs. The actual UPDATE of roller_permission is written by JPA dirty checking of existingPerm.setPending(false) (JPAUserManagerImpl.java:475) when flush()/commit() runs."
+  }
+ ],
+ "notes": "The weblog read via wmgr.getWeblog(getInviteId()) (MainMenu.java:72) also runs before the lazy begin and auto-commits separately; the extractor never listed it as an op, which is consistent with it being outside this unit, so nothing to add.",
+ "chash": "c00ffe78a598",
+ "batch": "apache_roller-0005",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

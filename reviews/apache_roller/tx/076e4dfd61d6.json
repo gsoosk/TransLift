@@ -1,0 +1,11 @@
+{
+ "key": "076e4dfd61d6",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "MediaFileAdd.myPrepare: only the else branch that creates a default directory writes anything (createDefaultMediaFileDirectory -> createMediaFileDirectory -> strategy.store(directory/weblog), JPAMediaFileManagerImpl.java:146-153); the unit begins at that first write and commits at MediaFileAdd.java:61 (Weblogger.flush()). The lookups in the other two branches (getMediaFileDirectory, getMediaFileDirectoryByName) and the getDefaultMediaFileDirectory check itself are plain reads that run before any write and auto-commit outside the unit, which is why the extractor correctly leaves them out of the operations table here.",
+ "chash": "afdb1218be10",
+ "batch": "apache_roller-0007",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

@@ -1,0 +1,11 @@
+{
+ "key": "ab01a5252d57",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "Spring proxy around FoodServiceImpl.deleteFoodOrder, REQUIRED: starts at the call from FoodController.deleteFoodOrder, commits on return, rolls back on RuntimeException; nothing runs outside.",
+ "chash": "9d28d550e104",
+ "batch": "FudanSELab_train-ticket-0002",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:21:45"
+}

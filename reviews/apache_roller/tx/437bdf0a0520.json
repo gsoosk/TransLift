@@ -1,0 +1,17 @@
+{
+ "key": "437bdf0a0520",
+ "verdict": "corrected",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "Lazy JPA transaction: JPABookmarkManagerImpl.importBookmarks first checks for an existing folder by name via getFolder (JPABookmarkManagerImpl.java:194, a plain query that auto-commits on its own before the lazy begin). The unit begins at strategy.store(newFolder) (JPABookmarkManagerImpl.java:197, getEntityManager(true)) when no existing folder is found, continues through the per-bookmark persists in the OPML import loop, and commits at BookmarksImport.java:104 (WebloggerFactory.getWeblogger().flush()).",
+ "ops_remove": [
+  {
+   "n": 1,
+   "note": "getFolder (JPABookmarkManagerImpl.java:300, called from importBookmarks at :194) runs before strategy.store(newFolder) at :197, the unit's actual first write; a plain query (getEntityManager(false)) that auto-commits on its own before the lazy begin, per reviews/apache_roller/calibration.md."
+  }
+ ],
+ "chash": "8797902ac803",
+ "batch": "apache_roller-0005",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:53:29"
+}

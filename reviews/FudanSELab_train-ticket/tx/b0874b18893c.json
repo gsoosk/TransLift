@@ -1,0 +1,12 @@
+{
+ "key": "b0874b18893c",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "Spring proxy around AssuranceServiceImpl.deleteByOrderId, REQUIRED (the method implements AssuranceService.deleteByOrderId, which carries @Transactional, AssuranceService.java:59): starts at the call from AssuranceController.deleteAssuranceByOrderId, commits on return.",
+ "notes": "@Transactional is inherited from the interface super-method (AssuranceService.java:59), not present on the impl itself; it still applies.",
+ "chash": "73c95de050fb",
+ "batch": "FudanSELab_train-ticket-0001",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:21:45"
+}

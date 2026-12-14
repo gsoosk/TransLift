@@ -1,0 +1,22 @@
+{
+ "key": "7ff8064d48cf",
+ "verdict": "corrected",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "manager.removeMediaFileDirectory (called at MediaFileView.java:331) is itself a separately catalogued programmatic region (JPAMediaFileManagerImpl.removeMediaFileDirectory:906, key 570c32444b0e) that removes the directory's media files and then the directory itself in two separately committed units via its own two internal flush() calls (JPAMediaFileManagerImpl.java:151 and :156); the walk from deleteFolder should not have continued through its body. What is left running directly in deleteFolder's own body, after that nested call returns, is refreshAllDirectories' read (op3, getMediaFileDirectories) and saveWeblog's write (op4, JPAPersistenceStrategy.java:175, called via JPAWeblogManagerImpl.saveWeblog:106 at MediaFileView.java:333); op4 begins this root's own unit (everything earlier was already committed by the nested region) and it commits at MediaFileView.java:46 (Weblogger.flush()).",
+ "ops_remove": [
+  {
+   "n": 1,
+   "note": "remove(MediaFile) (JPAPersistenceStrategy.java:199, called at JPAMediaFileManagerImpl.java:923) runs inside removeMediaFileDirectory, a separately catalogued programmatic region (key 570c32444b0e), and is committed by that region's own first internal flush() (:151), not by this root."
+  },
+  {
+   "n": 2,
+   "note": "remove(MediaFileDirectory) (JPAPersistenceStrategy.java:199, called at JPAMediaFileManagerImpl.java:933) also runs inside removeMediaFileDirectory, committed by that region's own second internal flush() (:156), not by this root."
+  }
+ ],
+ "notes": "",
+ "chash": "07df279e53e2",
+ "batch": "apache_roller-0007",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:31"
+}

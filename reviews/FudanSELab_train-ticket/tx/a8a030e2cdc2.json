@@ -1,0 +1,28 @@
+{
+ "key": "a8a030e2cdc2",
+ "verdict": "corrected",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: CommandLineRunner InitData.run reads trainfood.txt in a while loop and calls TrainFoodServiceImpl.createTrainFood once per line (real loop, InitData.java:34-45); each findByTripId/save pair commits separately, nothing encloses it.",
+ "ops_add": [
+  {
+   "op": "R",
+   "at": "TrainFoodServiceImpl:29",
+   "call": "tfTemp.getFoodList() (lazy)",
+   "reads": [
+    "train_food_list"
+   ],
+   "flags": [
+    "lazy"
+   ],
+   "loop": true,
+   "cond": true,
+   "note": "tfTemp.getFoodList().equals(...) dereferences the lazy @ElementCollection inside this method, triggering a read of train_food_list before the save (calibration confirms this miss)."
+  }
+ ],
+ "notes": "op2/op3 (save) are mutually exclusive within one loop iteration but both can run across iterations since the loop processes multiple trip records, so startup/multi-write stands.",
+ "chash": "b5fc055e2135",
+ "batch": "FudanSELab_train-ticket-0003",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:22:45"
+}

@@ -1,0 +1,18 @@
+{
+ "key": "4a24b90b4e1b",
+ "verdict": "corrected",
+ "confidence": "medium",
+ "depth": "full",
+ "boundary": "JPAPersistenceStrategy region in Templates.remove: getTemplate(id) (Templates.java:148, JPAWeblogManagerImpl.java:546) runs on an auto-commit EM before the if-block. WeblogTemplateEditor.remove's DEFAULT_PAGE branch (checking the shared stylesheet override, ops 1/3) also runs before any write, since its only write (mgr.removeTemplate(css), WeblogTemplateEditor.java:132) would itself be the first write if that branch fires. The unit begins lazily at whichever removeTemplate call runs first (WeblogTemplateEditor.java:132 or :137, JPAPersistenceStrategy.java:199) and commits at WebloggerFactory.getWeblogger().flush() (Templates.java:151). `return execute();` (Templates.java:167) then re-runs Templates.execute's own auto-commit reads (already catalogued as implicit transaction 99f4d2188f55) after that commit.",
+ "ops_remove": [
+  {
+   "n": 2,
+   "note": "getResultList at JPAWeblogManagerImpl.java:647 is reached only via Templates.execute, called from Templates.remove:167 via `return execute();` after flush() already committed; it is the same read already catalogued in implicit transaction 99f4d2188f55, not part of this region"
+  }
+ ],
+ "notes": "Ops 1 and 3 (getTemplateByLink :578, getTemplateByAction :604) are reached twice in this root's walk: once inside WeblogTemplateEditor.remove's DEFAULT_PAGE branch, always before the first write, and again inside the post-commit Templates.execute call; the extractor merges both call sites into one row each, so they cannot be cleanly removed even though the post-commit occurrence is outside the unit. getTemplate(weblog, getRemoveId()) (JPAWeblogManagerImpl.java:546-554) is a pre-tx read with no DB marker in the draft at all (unlike the structurally identical getTemplateByLink/getTemplateByAction); likely a missing marker on this named query, but it would also sit outside the boundary, so not added.",
+ "chash": "485f25c93352",
+ "batch": "apache_roller-0008",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

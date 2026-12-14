@@ -1,0 +1,11 @@
+{
+ "key": "483bbee583e5",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: CategoryRemove.execute (web) runs one read (getWeblogCategories -> weblogcategory), auto-committing on its own.",
+ "chash": "d7b2460b5bae",
+ "batch": "apache_roller-0005",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:53:35"
+}

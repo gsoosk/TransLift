@@ -1,0 +1,11 @@
+{
+ "key": "3bef2f8bacd1",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: InitUser.run (CommandLineRunner startup) reads user by findByUserName then conditionally saves; each statement auto-commits separately.",
+ "chash": "c49746fffc02",
+ "batch": "FudanSELab_train-ticket-0004",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:21:22"
+}

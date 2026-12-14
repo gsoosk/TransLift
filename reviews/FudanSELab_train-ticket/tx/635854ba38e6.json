@@ -1,0 +1,11 @@
+{
+ "key": "635854ba38e6",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: InitData.run (CommandLineRunner, InitData.java:20) calls ContactsServiceImpl.create twice (one per seed contact), each a read via findByAccountIdAndDocumentTypeAndDocumentType (:63) then a conditional save (:69), each its own commit.",
+ "chash": "27e8238d30d9",
+ "batch": "FudanSELab_train-ticket-0001",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:22:42"
+}

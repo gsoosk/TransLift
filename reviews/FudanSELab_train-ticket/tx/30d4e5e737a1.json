@@ -1,0 +1,11 @@
+{
+ "key": "30d4e5e737a1",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: CommandLineRunner InitData.run calls OrderOtherServiceImpl.create at startup, which does a findByAccountId (own commit) then, if the order is not already present, a save (own commit).",
+ "chash": "01149f75cc75",
+ "batch": "FudanSELab_train-ticket-0002",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:22:37"
+}

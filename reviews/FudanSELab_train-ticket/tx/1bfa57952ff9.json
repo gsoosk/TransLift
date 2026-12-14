@@ -1,0 +1,11 @@
+{
+ "key": "1bfa57952ff9",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: SecurityController.create (web) calls SecurityServiceImpl.addNewSecurityConfig; findByName and save each commit separately, no enclosing @Transactional.",
+ "chash": "94eac539d688",
+ "batch": "FudanSELab_train-ticket-0003",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:22:45"
+}

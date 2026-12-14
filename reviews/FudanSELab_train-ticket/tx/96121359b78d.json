@@ -1,0 +1,11 @@
+{
+ "key": "96121359b78d",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "Spring proxy around UserServiceImpl.deleteByUserId, REQUIRED (@Transactional on the method, UserServiceImpl.java:68): starts at the call from UserController.deleteUserById, commits on return.",
+ "chash": "0aa310f761e4",
+ "batch": "FudanSELab_train-ticket-0001",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:21:45"
+}

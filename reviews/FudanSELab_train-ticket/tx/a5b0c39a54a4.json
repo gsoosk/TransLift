@@ -1,0 +1,12 @@
+{
+ "key": "a5b0c39a54a4",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "Spring proxy around WaitListOrderServiceImpl.create, REQUIRED: starts at the call from WaitListOrderController.createNewOrder, covers saveNewOrder's read-then-write, commits on return; triggerThread's PollThread (WaitListOrderServiceImpl.java:166) runs after commit and its DB work goes through the separate explicit transaction modifyWaitListOrderStatus, outside this boundary.",
+ "notes": "Per calibration.md, the background PollThread started in triggerThread runs outside this root's boundary; its database access is the already-listed explicit transaction e8316424749c.",
+ "chash": "a15e361354fb",
+ "batch": "FudanSELab_train-ticket-0004",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:21:22"
+}

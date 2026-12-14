@@ -1,0 +1,11 @@
+{
+ "key": "75485aa3ad0a",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: AuthController.createDefaultUser (AuthController.java:36) calls UserServiceImpl.createDefaultAuthUser, which saves a new User (UserServiceImpl.java:65, Spring Data save, own commit), cascading to auth_user_roles.",
+ "chash": "488495bd77d1",
+ "batch": "FudanSELab_train-ticket-0001",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:21:45"
+}

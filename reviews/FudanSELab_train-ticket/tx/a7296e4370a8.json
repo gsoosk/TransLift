@@ -1,0 +1,11 @@
+{
+ "key": "a7296e4370a8",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: ConfigController.updateConfig (ConfigController.java:49) calls ConfigServiceImpl.update, which reads config via findByName (ConfigServiceImpl.java:45, own commit) then conditionally saves Config (ConfigServiceImpl.java:51, own commit).",
+ "chash": "7fb5f0a3b6ad",
+ "batch": "FudanSELab_train-ticket-0001",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:21:45"
+}

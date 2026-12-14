@@ -1,0 +1,15 @@
+{
+ "key": "cfea88855ccf",
+ "verdict": "corrected",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: InsidePaymentController.pay calls InsidePaymentServiceImpl.pay; the two findByUserId reads (own commits) run first, then exactly one of the two saves runs depending on the mutually exclusive if/else at InsidePaymentServiceImpl.java:94-126 (own commit); the RestTemplate calls to ts-order-service/ts-order-other-service/ts-payment-service run outside any DB transaction.",
+ "kind": "implicit",
+ "subkind": "web/read-then-write",
+ "ops_fix": [],
+ "notes": "Op 3 (InsidePaymentServiceImpl.java:115, outside-pay branch) and op 4 (:125, inside-pay branch) are in mutually exclusive branches of the same if/else (line 94), so only one save ever runs per call; same shape over-approximation the calibration documents for e8682bad3610 and ConsignServiceImpl, so the shape is read-then-write, not multi-write.",
+ "chash": "5e521045c200",
+ "batch": "FudanSELab_train-ticket-0002",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:21:45"
+}

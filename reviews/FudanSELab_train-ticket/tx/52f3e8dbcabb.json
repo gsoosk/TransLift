@@ -1,0 +1,11 @@
+{
+ "key": "52f3e8dbcabb",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: RabbitListener RabbitReceive.process (RabbitReceive.java:35) saves the deserialized Delivery (RabbitReceive.java:50, Spring Data save, own commit).",
+ "chash": "c5476185678b",
+ "batch": "FudanSELab_train-ticket-0001",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:22:42"
+}

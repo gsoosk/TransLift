@@ -1,0 +1,70 @@
+{
+ "key": "1a6b0e983438",
+ "verdict": "corrected",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "EntryEdit.save (EntryEdit.java:208-339) commits a single unit at WebloggerFactory.getWeblogger().flush() (line 289). The real unit covers: GlobalPermission's own role lookup (op 1, line 250-251 constructing adminPerm), the conditional media-cast attribute removals (op 3, lines 268-273), saveWeblogEntry's anchor-uniqueness check (op 4), tag-aggregate reads/writes (ops 5,6,7,10), the entry persist itself (op 8) and removed-tag deletes (op 11). Everything else the extractor walked into belongs elsewhere: a pre-begin auto-commit read (op 17), a dead instanceof branch (ops 2, 9), a nested region that commits on its own inside prepareInlineImages (ops 12, 16, 18, 19), code that runs after the line-289 flush (ops 13, 20, 21, 22, 23), and the catch-block's separately-catalogued region EntryEdit.removeCreatedImages / key 16b8677b64e9 (ops 14, 15). The catch at lines 323-336 calls WebloggerFactory.getWeblogger().release() (line 329, rolls back anything not yet committed) before removeCreatedImages, confirming these do not belong to this unit.",
+ "ops_remove": [
+  {
+   "n": 2,
+   "note": "getWeblogPermission's getSingleResult (JPAUserManagerImpl.java:390) only runs inside checkPermission's `if (perm instanceof WeblogPermission)` branch (JPAUserManagerImpl.java:358), but the caller at EntryEdit.java:252-253 passes `adminPerm = new GlobalPermission(...)` (EntryEdit.java:250-251), a sibling of WeblogPermission under RollerPermission, so the branch is dead here. Same pattern as reviews/notes/apache_roller-0004.md."
+  },
+  {
+   "n": 9,
+   "note": "getWeblogByHandle's cache-miss getSingleResult (JPAWeblogManagerImpl.java:409) is reached in this draft only via the same dead instanceof branch (checkPermission -> getWeblogPermission -> permToCheck.getWeblog() -> getWeblogByHandle); removed for the same reason as op 2."
+  },
+  {
+   "n": 12,
+   "note": "persist Weblog (JPAPersistenceStrategy.java:175) is reached here via JPAMediaFileManagerImpl.createMediaFile's `roller.getWeblogManager().saveWeblog(weblog)' at JPAMediaFileManagerImpl.java:220, which runs AFTER that method's own `roller.flush()` at line 216: a second, uncommitted write after a nested flush (same pattern reviews/notes/apache_roller-0001.md documents for this exact call site)."
+  },
+  {
+   "n": 13,
+   "note": "isAlreadyQueued's getResultList (JPAPingQueueManagerImpl.java:115) is reached only via queueApplicableAutoPings, called from EntryEdit.java:304-305, which runs after the commit at EntryEdit.java:289."
+  },
+  {
+   "n": 14,
+   "note": "getMediaFile (JPAMediaFileManagerImpl.java:349-369) is reached only through EntryEdit.removeCreatedImages (EntryEdit.java:532), called from the catch block at EntryEdit.java:332-333 after release() rolls back (line 329); this belongs to the separately-catalogued region EntryEdit.removeCreatedImages, key 16b8677b64e9."
+  },
+  {
+   "n": 15,
+   "note": "removeMediaFile's em.remove (JPAPersistenceStrategy.java:199, via JPAMediaFileManagerImpl.java:541-562) is reached the same way as op 14, from EntryEdit.removeCreatedImages (EntryEdit.java:534); belongs to key 16b8677b64e9, not this unit."
+  },
+  {
+   "n": 16,
+   "note": "strategy.refresh (JPAPersistenceStrategy.java:123) is reached via createMediaFile:217 and updateThumbnail:287, both AFTER their own `roller.flush()` (lines 216 and 285): the known post-flush-refresh pattern already flagged in reviews/apache_roller/calibration.md for this file."
+  },
+  {
+   "n": 17,
+   "note": "The roller_properties find (JPAPersistenceStrategy.java:223) is reached via prepareInlineImages' keepInline/maxUploadBytes property checks (EntryEdit.java:196-205), which run through getEntityManager(false) before this unit's first write; it auto-commits outside the unit (calibration lazy-begin rule)."
+  },
+  {
+   "n": 18,
+   "note": "createMediaFileDirectory's persist (JPAMediaFileManagerImpl.java:149, store(directory)) is reached via prepareInlineImages' createDefaultMediaFileDirectory (EntryEdit.java:231) only when a directory must be created to hold new inline-image uploads; that branch feeds directly into createMediaFile's own commit, not this unit's flush() at EntryEdit.java:289."
+  },
+  {
+   "n": 19,
+   "note": "persist MediaFile (JPAPersistenceStrategy.java:175) is reached via createMediaFile:213 and updateThumbnail:265, both nested regions that commit on their own (`roller.flush()` at JPAMediaFileManagerImpl.java:216 and :285) before replaceInlineImages returns to prepareInlineImages; an explicit region's walk should stop at this nested committing root (reviews/notes/apache_roller-0001.md)."
+  },
+  {
+   "n": 20,
+   "note": "addQueueEntry's persist (JPAPersistenceStrategy.java:175, via saveQueueEntry) is reached through the same post-flush queueApplicableAutoPings call as op 13 (EntryEdit.java:304-305)."
+  },
+  {
+   "n": 21,
+   "note": "getUserByUserName's getSingleResult (JPAUserManagerImpl.java:199) is reached via WeblogEntry.getCreator inside MailUtil.sendPendingEntryNotice, called from EntryEdit.java:309, after the commit at line 289, conditional on isPending() && MailUtil.isMailConfigured()."
+  },
+  {
+   "n": 22,
+   "note": "getWeblogByHandle's cache-hit find (JPAPersistenceStrategy.java:223, via JPAWeblogManagerImpl.getWeblog) is reached through sendPendingEntryNotice's reviewer-list loop (Weblog.hasUserPermission at MailUtil.java:1026-1028 -> checkPermission -> getWeblogPermission -> getWeblog), after the commit at EntryEdit.java:289, same as op 21."
+  },
+  {
+   "n": 23,
+   "note": "The cache-hit User find (JPAPersistenceStrategy.java:223) is reached by the same post-flush getUserByUserName chain as op 21."
+  }
+ ],
+ "notes": "Kept ops (1,3,4,5,6,7,8,10,11) are the entry's own tag/anchor bookkeeping and the entry persist itself, all strictly before the flush() at EntryEdit.java:289, and check out against saveWeblogEntry/updateTagCount/createAnchor. This record collapses from 23 to 9 real operations once the nested region (createMediaFile/updateThumbnail/createMediaFileDirectory), the dead permission branch, the post-flush code, and the catch-block's separate region (removeCreatedImages) are excluded -- the same class of correction reviews/notes/apache_roller-0001.md describes for other large programmatic-region roots.",
+ "chash": "c661fe6f218e",
+ "batch": "apache_roller-0006",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:51:22"
+}

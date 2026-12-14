@@ -1,0 +1,11 @@
+{
+ "key": "d1e561d244e5",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "JPAPersistenceStrategy region in StylesheetEdit.save: begins lazily at the first saveTemplateRendition's store() (StylesheetEdit.java:209, JPAPersistenceStrategy.java:175) and commits at WebloggerFactory.getWeblogger().flush() (StylesheetEdit.java:227); nothing runs before the first write.",
+ "chash": "581b506f17c1",
+ "batch": "apache_roller-0008",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

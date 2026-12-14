@@ -1,0 +1,12 @@
+{
+ "key": "a8787578ac79",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: FoodDeliveryController.createFoodDeliveryOrder (FoodDeliveryController.java:34) calls FoodDeliveryServiceImpl.createFoodDeliveryOrder, which calls ts-station-food-service over HTTP (:44) then saves the new FoodDeliveryOrder (:67, own commit), cascading to food_delivery_order_food_list.",
+ "notes": "The cascade write to food_delivery_order_food_list is real here: fd is a brand-new entity carrying the client's food list, not a reloaded entity with an untouched lazy collection (contrast FoodDeliveryServiceImpl.java:135/151 in other transactions of this batch).",
+ "chash": "00ca8a9c0863",
+ "batch": "FudanSELab_train-ticket-0001",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:22:42"
+}

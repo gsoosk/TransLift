@@ -1,0 +1,20 @@
+{
+ "key": "d22ef0f3a7c9",
+ "verdict": "corrected",
+ "confidence": "high",
+ "depth": "full",
+ "subkind": "web/read-then-write",
+ "boundary": "No transaction: ConsignController.updateConsign (ConsignController.java:40) calls ConsignServiceImpl.updateConsignRecord, which reads consign_record via findById (ConsignServiceImpl.java:85); if absent it delegates to insertConsignRecord (its own HTTP call and save at :76) and returns, otherwise it re-reads the record (:88), optionally calls ts-consign-price-service over HTTP, and saves it (:114). Each save and read is its own commit.",
+ "ops_fix": [
+  {
+   "n": 3,
+   "cond": true,
+   "note": "save at ConsignServiceImpl.java:114 only runs on the else branch (record present at :85), mutually exclusive with op 4's save at :76"
+  }
+ ],
+ "notes": "The two saves (op 3 at :114, op 4 at :76) sit in mutually exclusive if/else branches (!isPresent at :85 vs the else continuation), so no single run writes consign_record twice: the correct shape is read-then-write, not multi-write.",
+ "chash": "b438f469bfe8",
+ "batch": "FudanSELab_train-ticket-0001",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:22:56"
+}

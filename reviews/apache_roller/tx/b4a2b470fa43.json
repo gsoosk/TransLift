@@ -1,0 +1,18 @@
+{
+ "key": "b4a2b470fa43",
+ "verdict": "corrected",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "Maintenance.reset calls resetHitCount, whose read (getSingleResult, JPAWeblogEntryManagerImpl.java:1400, via getEntityManager(false)) runs before any write and so auto-commits outside the unit per app calibration. The unit really begins at the first write, strategy.store(hitCount) inside resetHitCount (JPAPersistenceStrategy.java:175, called at JPAWeblogEntryManagerImpl.java:1402), continues with saveWeblog's store(weblog) (:43), and commits at Maintenance.java:44 (Weblogger.flush()).",
+ "ops_remove": [
+  {
+   "n": 1,
+   "note": "getSingleResult (JPAWeblogEntryManagerImpl.java:1400, via getNamedQuery's getEntityManager(false)) runs before the first write store(hitCount) at :1402, so it auto-commits outside this unit."
+  }
+ ],
+ "notes": "",
+ "chash": "dbb8f338ab27",
+ "batch": "apache_roller-0007",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}

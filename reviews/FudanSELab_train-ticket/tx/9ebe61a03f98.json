@@ -1,0 +1,13 @@
+{
+ "key": "9ebe61a03f98",
+ "verdict": "corrected",
+ "confidence": "high",
+ "depth": "full",
+ "subkind": "web/read-then-write",
+ "boundary": "No transaction: PriceController.create (web) calls PriceServiceImpl.createNewPriceConfig; op1 (save, if-branch, PriceServiceImpl.java:52) and op2+op3 (findById+save, else-branch, PriceServiceImpl.java:55/66) are mutually exclusive, so no single run performs two writes.",
+ "notes": "Same if/else over-approximation pattern noted in calibration for ConsignServiceImpl/InsidePaymentServiceImpl: op1 and op3 never both execute in one call, so the shape is read-then-write (at most one write, preceded by a read only on the else path), not multi-write.",
+ "chash": "41624e1a948d",
+ "batch": "FudanSELab_train-ticket-0003",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:21:45"
+}

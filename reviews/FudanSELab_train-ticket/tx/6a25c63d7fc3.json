@@ -1,0 +1,11 @@
+{
+ "key": "6a25c63d7fc3",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "No transaction: ConsignController.insertConsign (ConsignController.java:33) calls ConsignServiceImpl.insertConsignRecord, which calls ts-consign-price-service over HTTP (ConsignServiceImpl.java:60) then saves consign_record (ConsignServiceImpl.java:76, own commit).",
+ "chash": "7d15e68c787f",
+ "batch": "FudanSELab_train-ticket-0001",
+ "app": "FudanSELab_train-ticket",
+ "stamped_at": "2026-11-05T19:22:42"
+}

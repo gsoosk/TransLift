@@ -1,0 +1,12 @@
+{
+ "key": "995013661f9c",
+ "verdict": "confirmed",
+ "confidence": "medium",
+ "depth": "full",
+ "boundary": "JPAPersistenceStrategy region in StylesheetEdit.copyStylesheet: getTemplateByLink (JPAWeblogManagerImpl.java:573) is an auto-commit read before any write. When getTemplate() is null (stylesheet.getLink() not found), the unit begins at saveTemplateRendition's store() (StylesheetEdit.java:160, JPAPersistenceStrategy.java:175) and commits at WebloggerFactory.getWeblogger().flush() (StylesheetEdit.java:184). copyStylesheet then always calls `return revert();` (StylesheetEdit.java:187), which is itself a separately-committing nested region (already catalogued as b6370a255faf, item 12 of this batch): when isSharedTheme() holds, revert() does its own saveTemplateRendition/saveTemplate and its own flush(), a second, independent unit of work.",
+ "notes": "Ops 1-3 are correct when getTemplate() is null (they are copyStylesheet's own writes before its own flush); when a custom stylesheet template already exists, copyStylesheet performs no writes of its own and these three op rows, being the same call sites as revert()'s saveTemplateRendition/saveTemplate, belong entirely to the separate nested region b6370a255faf instead. The extractor's walk into revert() does not stop at that nested region root (same class of issue as reviews/notes/apache_roller-0001.md's region-in-region pattern); kept the ops as drafted since the tables are correct either way, confidence lowered to medium for the boundary ambiguity.",
+ "chash": "87616afc6b81",
+ "batch": "apache_roller-0008",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:53:13"
+}

@@ -1,0 +1,12 @@
+{
+ "key": "ee9fb472cd78",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "JPAPersistenceStrategy region in WeblogConfig.save: myValidate() and, when the blogger category changed, getWeblogCategory (JPAWeblogEntryManagerImpl.java:806) run on auto-commit EMs before any write. The unit begins lazily at saveWeblog's store(weblog) (WeblogConfig.java:170, JPAPersistenceStrategy.java:175), optionally followed by applyCommentDefaultsToEntries's bulk update (WeblogConfig.java:174, JPAWeblogEntryManagerImpl.java:1003), and commits at WebloggerFactory.getWeblogger().flush() (WeblogConfig.java:178).",
+ "notes": "getWeblogCategory's getSingleResult (JPAWeblogEntryManagerImpl.java:815) has no DB marker in the draft, the same gap seen on Templates.remove's getTemplate; it would sit outside the boundary regardless (pre-tx), so not added.",
+ "chash": "7b5ac1f6dce2",
+ "batch": "apache_roller-0008",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:54"
+}

@@ -1,0 +1,11 @@
+{
+ "key": "dc34dd4861ec",
+ "verdict": "confirmed",
+ "confidence": "high",
+ "depth": "full",
+ "boundary": "JPAPersistenceStrategy region in Pings.disable: begins lazily at the bulk delete q.executeUpdate() (JPAAutoPingManagerImpl.java:81, getNamedUpdate uses getEntityManager(true)) and commits at WebloggerFactory.getWeblogger().flush() (Pings.java:145); nothing runs before the write.",
+ "chash": "b3db8db779c3",
+ "batch": "apache_roller-0008",
+ "app": "apache_roller",
+ "stamped_at": "2026-11-02T18:52:15"
+}
